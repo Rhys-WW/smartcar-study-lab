@@ -236,6 +236,74 @@
     display: none; place-items: center; z-index: 100; padding: 20px;
   }
   .modal-bg.open { display: grid; }
+
+  /* Tech Tree Styles (Apple / Notion Light) */
+  .subbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .subpanel { display: none; }
+  .subpanel.active { display: grid; gap: 20px; align-items: start; }
+  .subpanel.sp-tree.active { grid-template-columns: 1.45fr 1fr; }
+  .subpanel.sp-raw.active { grid-template-columns: 240px 1fr; }
+  .subpanel.sp-quiz.active { display: flex; justify-content: center; }
+  @media (max-width: 1020px) {
+    .subpanel.sp-tree.active, .subpanel.sp-raw.active { grid-template-columns: 1fr; }
+  }
+  .tree-board {
+    position: relative; background: #f7f7f5; border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px; overflow-x: auto;
+    background-image: radial-gradient(#d6d6d1 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+  }
+  .tree-prog {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px; font-size: 12.5px; color: var(--muted);
+  }
+  .prog-track { flex: 1; height: 6px; border-radius: 999px; background: #e5e5e2; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--green); transition: width .25s; }
+  .tree-grid-wrap { position: relative; min-width: 580px; }
+  .tree-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .tree-cols {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 145px 175px 1fr; gap: 34px; align-items: center;
+  }
+  .tree-col { display: flex; flex-direction: column; gap: 16px; }
+  .tree-col-leaves { display: flex; flex-direction: column; gap: 8px; }
+  .tnode {
+    cursor: pointer; background: #fff; border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; transition: .15s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03); position: relative;
+  }
+  .tnode:hover { border-color: #9ca3af; transform: translateY(-1px); }
+  .tnode.sel { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,113,227,0.12); }
+  .tnode.done { border-color: #86efac; background: #f8fff9; }
+  .tnode.done.sel { border-color: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,0.14); }
+  .tnode .ttop { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .tnode .tname { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .tnode .tchk {
+    width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid #d1d5db;
+    display: grid; place-items: center; font-size: 10px; color: transparent; flex-shrink: 0;
+  }
+  .tnode.done .tchk { background: var(--green); border-color: var(--green); color: #fff; }
+  .tnode .tsub { font-size: 11px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; margin-top: 3px; }
+  .tnode .tcat {
+    display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+    background: var(--surface2); color: var(--muted); margin-bottom: 4px;
+  }
+  .bi-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12px; align-items: center;
+  }
+  .bi-row:last-child { border-bottom: none; }
+  .bi-code { font-family: ui-monospace, Consolas, monospace; color: #1f2937; background: #f4f4f2; padding: 4px 7px; border-radius: 6px; overflow-x: auto; white-space: pre; }
+  .bi-zh { color: #374151; line-height: 1.5; }
+  .rel-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .rchip {
+    cursor: pointer; font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+  }
+  .rchip:hover { border-color: var(--blue); color: var(--blue); }
   .modal {
     width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border);
     border-radius: 18px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.14);
@@ -265,7 +333,7 @@
     <button class="ptab" data-scene="radar">2. 超声波死区</button>
     <button class="ptab" data-scene="track">3. 红外巡线</button>
     <button class="ptab" data-scene="comm">4. 串口中断</button>
-    <button class="ptab" data-scene="code">5. 源码与抽查</button>
+    <button class="ptab" data-scene="code">5. 代码科技树</button>
   </nav>
   <div style="display:flex;gap:8px;">
     <button id="btnResetProj" class="btn sm" style="display:none" onclick="resetDefaultProject()">恢复默认</button>
@@ -462,50 +530,117 @@
     </div>
   </section>
 
-  <!-- ==================== 5. CODE EXPLORER + QUIZ ==================== -->
-  <section id="scene-code" class="scene wide">
-    <!-- Left: File Tree & Resource Map -->
-    <div class="side">
-      <div class="card" style="padding:14px;">
-        <div class="card-title" style="margin-bottom:8px;"><span>工程文件树</span><code id="fileCountTag">6 文件</code></div>
-        <div class="ftree" id="fileTree"></div>
+  <!-- ==================== 5. CODE TECH TREE + SOURCE + QUIZ ==================== -->
+  <section id="scene-code" class="scene" style="grid-template-columns:1fr;">
+    <div style="width:100%;">
+      <div class="subbar">
+        <div class="pill-tabs">
+          <button class="ptab active" data-sub="tree" onclick="switchCodeSub('tree')">🌳 代码科技树（推荐）</button>
+          <button class="ptab" data-sub="raw" onclick="switchCodeSub('raw')">📄 完整源码 &amp; 硬件表</button>
+          <button class="ptab" data-sub="quiz" onclick="switchCodeSub('quiz')">🎓 答辩模拟抽查</button>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);">从左到右按连线点亮节点，彻底告别“打开 Keil 看不懂代码”</div>
       </div>
-      <div class="card" style="padding:14px;">
-        <div class="card-title" style="margin-bottom:6px;"><span>自动识别硬件表</span><code>静态扫描</code></div>
-        <table class="res-table" id="resTable"></table>
-        <div style="margin-top:10px;font-size:12px;color:var(--muted);">答辩风险自检：</div>
-        <div id="riskTags" style="margin-top:4px;"></div>
-      </div>
-    </div>
 
-    <!-- Middle: Real Source Code Viewer -->
-    <div class="card" style="padding:16px;">
-      <div class="card-title">
-        <span>真实源码透视（点击任意行看解读）</span>
-        <code id="curFileTitle">motor.c</code>
-      </div>
-      <div class="code-trace" id="sourceViewer" style="max-height:460px;overflow-y:auto;"></div>
-      <div class="tip-note" id="lineExplainBox" style="margin-top:10px;">
-        点击上方任意代码行，查看这一行在工程里的作用；导入你自己的工程后，这里会完整展示你自己的源码！
-      </div>
-    </div>
+      <!-- SUBPANEL A: INTERACTIVE TECH TREE -->
+      <div id="sub-tree" class="subpanel sp-tree active">
+        <div class="tree-board">
+          <div class="tree-prog">
+            <span>科技树点亮进度：<strong id="treeProgTxt" style="color:var(--text)">0 / 13</strong></span>
+            <div class="prog-track"><div id="treeProgFill" class="prog-fill" style="width:0%"></div></div>
+            <button class="btn sm" onclick="resetTreeProgress()">重置进度</button>
+          </div>
+          <div class="tree-grid-wrap" id="treeGridWrap">
+            <svg class="tree-svg" id="treeSvg"></svg>
+            <div class="tree-cols">
+              <div class="tree-col" id="treeCol0"></div>
+              <div class="tree-col" id="treeCol1"></div>
+              <div class="tree-col-leaves" id="treeCol2"></div>
+            </div>
+          </div>
+        </div>
 
-    <!-- Right: Defense Quiz -->
-    <div class="card">
-      <div class="card-title">
-        <span>答辩抽查 · <code id="qFile">motor.c</code></span>
-        <span id="qCount" style="color:var(--text)">1 / 8</span>
+        <!-- Right: Progressive Human-Language Decoder Card -->
+        <div class="card" id="treeDetailCard">
+          <div class="card-title">
+            <span id="tdBranch">核心大脑</span>
+            <code id="tdFile">main.c</code>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <h2 id="tdTitle" style="font-size:18px;font-weight:700;line-height:1.35;">小车大脑总循环</h2>
+            <button id="btnMasterNode" class="btn sm accent" onclick="toggleMasterNode()">✓ 点亮已学会</button>
+          </div>
+
+          <div class="tip-note ok" id="tdPlain" style="margin-top:12px;font-size:13.5px;"></div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:12px;font-weight:600;color:var(--muted);">🔗 上下游调用关系</div>
+            <div class="rel-chips" id="tdLinks"></div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">📖 精简代码 ↔ 大白话逐行翻译</div>
+            <div id="tdBilingual" style="border:1px solid var(--border);border-radius:11px;overflow:hidden;background:#fff;"></div>
+          </div>
+
+          <div class="tip-note" style="margin-top:12px;">
+            <strong>🎤 老师抽到这颗节点怎么答：</strong><br/>
+            <span id="tdSpeech"></span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;flex-wrap:wrap;">
+            <button id="btnJumpLab" class="btn sm active" onclick="jumpToLab()">▶ 去对应实验台亲手试</button>
+            <button class="btn sm" onclick="jumpToRawFile()">📄 查看该文件完整源码</button>
+          </div>
+        </div>
       </div>
-      <div id="qText" style="font-size:14.5px;font-weight:600;line-height:1.5;margin-bottom:10px;"></div>
-      <div id="qOpts"></div>
-      <div id="qFb" class="tip-note" style="display:none;margin-top:10px;"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
-        <button class="btn sm" onclick="stepQ(-1)">← 上一题</button>
-        <span id="qScore" style="font-size:12px;color:var(--muted)">0 / 0</span>
-        <button class="btn accent sm" onclick="stepQ(1)">下一题 →</button>
+
+      <!-- SUBPANEL B: RAW SOURCE + HARDWARE RESOURCE MAP -->
+      <div id="sub-raw" class="subpanel sp-raw">
+        <div class="side">
+          <div class="card" style="padding:14px;">
+            <div class="card-title" style="margin-bottom:8px;"><span>工程文件树</span><code id="fileCountTag">6 文件</code></div>
+            <div class="ftree" id="fileTree"></div>
+          </div>
+          <div class="card" style="padding:14px;">
+            <div class="card-title" style="margin-bottom:6px;"><span>自动识别硬件表</span><code>静态扫描</code></div>
+            <table class="res-table" id="resTable"></table>
+            <div style="margin-top:10px;font-size:12px;color:var(--muted);">答辩风险自检：</div>
+            <div id="riskTags" style="margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;">
+          <div class="card-title">
+            <span>真实源码透视（点击任意行看解读）</span>
+            <code id="curFileTitle">motor.c</code>
+          </div>
+          <div class="code-trace" id="sourceViewer" style="max-height:460px;overflow-y:auto;"></div>
+          <div class="tip-note" id="lineExplainBox" style="margin-top:10px;">
+            点击上方任意代码行，查看这一行在工程里的作用；导入你自己的工程后，这里会完整展示你自己的源码！
+          </div>
+        </div>
       </div>
-      <div style="margin-top:10px;text-align:right;">
-        <button class="btn sm" onclick="resetQuiz()">↺ 重置错题重刷</button>
+
+      <!-- SUBPANEL C: DEFENSE QUIZ -->
+      <div id="sub-quiz" class="subpanel sp-quiz">
+        <div class="card" style="width:100%;max-width:720px;padding:26px 28px;">
+          <div class="card-title">
+            <span>答辩抽查 · <code id="qFile">motor.c</code></span>
+            <span id="qCount" style="color:var(--text)">1 / 8</span>
+          </div>
+          <div id="qText" style="font-size:16.5px;font-weight:600;line-height:1.55;margin-bottom:14px;"></div>
+          <div id="qOpts"></div>
+          <div id="qFb" class="tip-note" style="display:none;margin-top:12px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;">
+            <button class="btn sm" onclick="stepQ(-1)">← 上一题</button>
+            <span id="qScore" style="font-size:12.5px;color:var(--muted)">0 / 0</span>
+            <button class="btn accent sm" onclick="stepQ(1)">下一题 →</button>
+          </div>
+          <div style="margin-top:10px;text-align:right;">
+            <button class="btn sm" onclick="resetQuiz()">↺ 重置错题重刷</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -727,15 +862,16 @@ function makeDefaultProj() {
 
 // ===================== NAVIGATION & CANVAS RESIZE =====================
 let activeScene = "drive";
-document.querySelectorAll(".ptab").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".ptab").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
-    btn.classList.add("active");
-    activeScene = btn.dataset.scene;
-    document.getElementById("scene-" + activeScene).classList.add("active");
-    resizeCanvases();
-  });
+function switchScene(scene) {
+  document.querySelectorAll(".ptab[data-scene]").forEach(b => b.classList.toggle("active", b.dataset.scene === scene));
+  document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+  activeScene = scene;
+  document.getElementById("scene-" + activeScene).classList.add("active");
+  resizeCanvases();
+  if (scene === "code") setTimeout(drawTreeLines, 20);
+}
+document.querySelectorAll(".ptab[data-scene]").forEach(btn => {
+  btn.addEventListener("click", () => switchScene(btn.dataset.scene));
 });
 
 function resizeCanvases() {
@@ -1561,6 +1697,316 @@ function applyProjectUI() {
   curFileIdx = 0;
   resetQuiz();
   renderCodeExplorer();
+  renderTechTree();
+}
+
+// ===================== INTERACTIVE CODE TECH TREE =====================
+let masteredSet = new Set(JSON.parse(localStorage.getItem("smartcar_tree_done") || "[]"));
+let selNodeId = "main";
+
+function buildTechTreeNodes() {
+  const nodes = [
+    // Tier 0: Brain
+    {
+      id: "main", tier: 0, parent: null, branch: "总控大脑", name: "大脑主循环", file: "main.c", lab: "drive",
+      plain: "就像小车的大脑：一通电先叫醒所有模块，然后每 10ms 转一圈——看看蓝牙有没有新指令、按当前模式干活、每 200ms 汇报一次体检数据。",
+      bi: [
+        ["if (Comm_GetFrame(...)) handle_cmd();", "有新指令就先处理（切模式/遥控）"],
+        ["if (g_mode == MODE_FOLLOW) ...", "跟随模式：测距并保持目标距离"],
+        ["else if (g_mode == MODE_LINE) Line_Follow();", "循迹模式：走红外 PID 沿黑线跑"],
+        ["if (millis() - lastStat >= 200) send_status();", "用 DWT 计时每 200ms 上报状态，不阻塞"]
+      ],
+      speech: "main.c 是整车的状态机调度中心，每 10ms 轮询一次串口指令并执行当前模式，同时用内核 DWT 计数器每 200ms 非阻塞上报一次状态帧，避免和 Delay_ms 的 SysTick 冲突。"
+    },
+    // Tier 1: 4 Pillars
+    {
+      id: "motor_root", tier: 1, parent: "main", branch: "动力系统", name: "电机与驱动", file: "motor.c", lab: "drive",
+      plain: "负责把大脑算出的速度指令变成电信号，驱动 4 个麦轮正转、反转或刹车。",
+      bi: [
+        ["TIM2(PA0~3) + TIM4(PB6~9)", "2 个定时器共输出 8 路 PWM 给 L9110"],
+        ["Motor_Set(id, -1000 ~ +1000)", "给任意轮子设定速度，自动限幅防溢出"],
+        ["dirFix[4] = {+1, +1, +1, +1}", "软件纠偏开关，哪轮接反改 -1 就行"]
+      ],
+      speech: "motor.c 封装了四轮 PWM 底层驱动，每路电机占 2 个通道，一高一低控制转向、对调就反转，并考虑了左右轮镜像安装极性。"
+    },
+    {
+      id: "ultra_root", tier: 1, parent: "main", branch: "测距感知", name: "超声波测距", file: "ultrasonic.c", lab: "radar",
+      plain: "就像蝙蝠发声波：PB15 喊一声，PC15 听回音，算出障碍物离车头有多少厘米。",
+      bi: [
+        ["PB15 拉高 15us 触发", "HC-SR04 规定触发脉冲至少 10us"],
+        ["PC15 配 EXTI15 双边沿中断", "回波变高开始计时，变低立刻算距离"],
+        ["超时 >70ms 或 >400cm 返回 0", "无回波不卡死，返回 0 安全停车"]
+      ],
+      speech: "超声波用 PB15 发 15 微秒触发信号，PC15 接 EXTI 双边沿中断配合 TIM3 硬件测回波脉宽，并用 DWT 做了 70ms 超时保护防止死等。"
+    },
+    {
+      id: "line_root", tier: 1, parent: "main", branch: "自动巡线", name: "红外循迹", file: "line.c", lab: "track",
+      plain: "车头底下装了 4 只眼睛（PB0,1,4,5），盯着地上的黑胶带，车偏左就往右掰，车偏右就往左掰。",
+      bi: [
+        ["GPIO_Mode_IPU 上拉输入", "默认高电平 1，压到黑线输出低电平 0"],
+        ["!GPIO_ReadInputDataBit(...)", "取反后 1 代表踩到黑线，更直观"],
+        ["压缩成 4 位二进制掩码 b", "0~15 一个数字就能表示 4 只眼的状态"]
+      ],
+      speech: "四路红外接在 PB0、1、4、5 上拉输入，遇到黑线吸光输出低电平，代码取反后拼成 4 位掩码，既方便加权算偏差又方便串口上报。"
+    },
+    {
+      id: "comm_root", tier: 1, parent: "main", branch: "无线通信", name: "蓝牙与上位机", file: "comm.c", lab: "comm",
+      plain: "负责电脑/手机和单片机之间的“对讲机”：你按键盘发 @CAR_F，小车每 200ms 回传 @S 仪表数据。",
+      bi: [
+        [`${PROJ.usart} · ${PROJ.baud}bps`, "串口参数必须与蓝牙模块完全一致"],
+        ["下行指令: @MODE_L / @CAR_F", "纯文本以 \\r\\n 结尾，方便调试助手测试"],
+        ["上行状态: @S,模式,距离,红外,4路PWM", "上位机拆逗号就能实时画仪表盘"]
+      ],
+      speech: `上下位机通过 ${PROJ.usart}（${PROJ.baud} 波特率）采用纯文本换行帧协议，下行发 @ 开头控制指令，上行每 200ms 发 @S 遥测帧。`
+    },
+    // Tier 2: Core Mechanisms (Leaves)
+    {
+      id: "motor_pwm", tier: 2, parent: "motor_root", branch: "动力核心", name: `${PROJ.freq}kHz PWM 油门`, file: "motor.c", lab: "drive",
+      plain: `每秒钟通断电 ${Math.round(PROJ.freq * 1000)} 次：通电时间占比越大（占空比越高），轮子转得越快。`,
+      bi: [
+        [`TIM_Prescaler = ${PROJ.psc};`, `72MHz 分频 (${PROJ.psc}+1) 得到计数时钟`],
+        [`TIM_Period = ${PROJ.arr};`, `计满 ${PROJ.arr} 为一周期 → 频率 ${PROJ.freq}kHz`],
+        ["TIM_SetCompareX(TIM, p);", "改比较值就能无级调速（0~满量程）"]
+      ],
+      speech: `主频 72MHz 除以预分频 (${PROJ.psc}+1) 再除以重装载值 ${PROJ.arr}，算出 PWM 频率为 ${PROJ.freq}kHz，通过改 CCR 比较寄存器控制电机转速。`
+    },
+    {
+      id: "motor_mecanum", tier: 2, parent: "motor_root", branch: "动力核心", name: "麦轮逆运动学", file: "motor.c", lab: "drive",
+      plain: "麦轮带 45° 斜滚子：4 个轮子按正负号组合转动，就能神奇地横着螃蟹走、原地打转或走弧线！",
+      bi: [
+        ["M1(左后) = vy - vx - omega", "前进+、左移+、顺时针+"],
+        ["M2(右后) = vy + vx + omega", "前进+、右移+、逆时针+"],
+        ["M3(右前) = vy - vx + omega", "与 M1 对角同号实现横向平移"],
+        ["M4(左前) = vy + vx - omega", "与 M2 对角同号实现横向平移"]
+      ],
+      speech: "Car_Move 把整体速度分解成前后 vy、横移 vx 和角速度 omega 线性叠加到四轮；左移时 1、3 对角轮正转，2、4 对角轮反转合成横向推力。"
+    },
+    {
+      id: "ultra_exti", tier: 2, parent: "ultra_root", branch: "测距核心", name: "EXTI + TIM3 算距离", file: "ultrasonic.c", lab: "radar",
+      plain: "不靠 CPU 死等，让硬件秒表 TIM3 在回波变高时归零、变低时读秒，乘以声速的一半就是厘米数。",
+      bi: [
+        ["TIM3 PSC=143, ARR=65535", "每计 1 格 = 2us，满圈 131ms > 66ms 绝不溢出"],
+        ["上升沿: TIM3->CNT = 0;", "回波刚到，秒表瞬间归零"],
+        ["下降沿: g_cm = c * 2 * 17 / 1000;", "声速 340m/s 往返/2 = 0.017cm/us，整数运算更快"]
+      ],
+      speech: "TIM3 配成 2 微秒一格、周期 131 毫秒，大于超声波最大 66 毫秒回波，所以上升沿清零、下降沿读值，全程零溢出中断且用整数避免浮点开销。"
+    },
+    {
+      id: "ultra_dz", tier: 2, parent: "ultra_root", branch: "跟随核心", name: "±6cm 防抖死区", file: "main.c", lab: "radar",
+      plain: "就像空调设 26°C 不会 26.1°C 就狂开关：目标 20cm 时，14~26cm 都稳稳停着，避免小车疯狂前后抽搐。",
+      bi: [
+        ["if (g_dist == 0) Car_Stop();", "没测到回波直接停车保安全"],
+        ["else if (g_dist > g_follow + 6)", "离太远了，前进靠近"],
+        ["else if (g_dist < g_follow - 6)", "离太近了，后退避让"],
+        ["else Car_Stop();", "落在 ±6cm 舒适死区内，稳稳停住"]
+      ],
+      speech: "因为超声波测距本身有 1 到 2 厘米抖动，不加死区小车会在目标点反复正反转抽搐，加了 ±6cm 迟滞死区后跟随非常平稳。"
+    },
+    {
+      id: "line_pid", tier: 2, parent: "line_root", branch: "巡线核心", name: `整数 PID (${PROJ.kp}/${PROJ.ki}/${PROJ.kd})`, file: "line.c", lab: "track",
+      plain: "P 是偏了多少就扳多少方向盘，D 是刹车防冲过头（不画龙），I 是慢慢修正长期跑偏。",
+      bi: [
+        ["W[4] = {-3, -1, +1, +3};", "越靠边的探头踩黑线，说明偏得越厉害"],
+        ["err = sum * 100 / cnt;", "放大 100 倍变整数(-300~+300)，不算小数"],
+        [`corr = (${PROJ.kp}*err + ${PROJ.kd}*d)/100 + ...`, "算出最终转向纠偏力度，送给 Car_Move"]
+      ],
+      speech: `给四路探头赋权重 -3,-1,+1,+3 并放大 100 倍做整数 PID（KP=${PROJ.kp}, KD=${PROJ.kd}, KI=${PROJ.ki}），并对积分做 ±3000 限幅防止积分饱和过冲。`
+    },
+    {
+      id: "line_corner", tier: 2, parent: "line_root", branch: "巡线核心", name: "90°直角原地转", file: "line.c", lab: "track",
+      plain: "普通车过直角容易冲飞，咱麦轮压到全黑横线或丢线时直接原地转圈找线，零半径拐弯！",
+      bi: [
+        ["if (cnt == 4) { iSum=0; Car_Move(0,0,spin); }", "四路全黑=压到直角横线，清积分原地转"],
+        ["if (cnt == 0 && ++lostCnt > 4)", "连续 5 次全白=丢线了，也切原地找线"],
+        ["spin = (lastErr >= 0) ? -320 : 320;", "记得刚才往哪偏，就朝哪边转回去"]
+      ],
+      speech: "遇到四路全黑压直角横线或连续五次全白丢线时，清空积分并调用 Car_Move(0,0,spin) 朝上次偏离方向做零半径原地旋转，直到重新抓到黑线。"
+    },
+    {
+      id: "comm_irq", tier: 2, parent: "comm_root", branch: "通信核心", name: "中断收帧 + 临界区", file: "comm.c", lab: "comm",
+      plain: "快递员（中断）把字母塞进信箱并举旗；主人（主循环）拿信前先锁一下门（关中断），免得拿一半被塞新信搅乱！",
+      bi: [
+        ["static volatile uint8_t g_frameReady;", "加 volatile 防止编译器偷懒读旧缓存"],
+        ["USART1_IRQHandler: 遇 \\r\\n 置 1", "中断里只做快进快出的收字节和举旗"],
+        ["__disable_irq(); 拷贝; __enable_irq();", "短暂关中断保护临界区，防止数据撕裂"]
+      ],
+      speech: "串口用 RXNE 中断逐字节组帧，标志位加 volatile 防止编译器优化，主循环取帧时用 __disable_irq() 短暂关中断做临界区保护防止串包。"
+    },
+    {
+      id: "comm_py", tier: 2, parent: "comm_root", branch: "上位机核心", name: "Python 异步桥接", file: "server.py", lab: "comm",
+      plain: "网页要一直保持流畅（asyncio），但读串口会卡住等人（阻塞），所以专门雇个后台线程读串口再递纸条给网页。",
+      bi: [
+        ["threading.Thread(target=serial_thread)", "独立后台线程阻塞读串口，不卡网页"],
+        ["while '\\n' in buf: line, buf = split()", "按换行符拆包，彻底解决串口粘包/断包"],
+        ["with ser_lock: ser.write(...)", "写串口加互斥锁，防止多请求字节交错"]
+      ],
+      speech: "后端用 aiohttp 跑异步 WebSocket，单开 daemon 线程用 pyserial 读串口并按换行拆包，再通过 run_coroutine_threadsafe 线程安全地推给前端。"
+    }
+  ];
+
+  // Dynamically grow bonus branches if a classmate's uploaded code uses OLED or WiFi!
+  const allResText = PROJ.resources.map(r => r.cfg).join(" ");
+  if (/OLED|I2C/i.test(allResText)) {
+    nodes.push({
+      id: "ext_oled", tier: 2, parent: "comm_root", branch: "个人扩展", name: "📺 检测到 OLED 显示", file: PROJ.files[0]?.name || "oled.c", lab: "code",
+      plain: "检测到你的工程里包含 OLED / I2C 显示模块，负责把模式、距离或 PWM 直接显示在车身上。",
+      bi: [["OLED / I2C 初始化", "答辩易问：I2C 两根线 SCL/SDA 接了哪两个引脚？"], ["屏幕刷新策略", "答辩易问：刷新 OLED 会不会拖慢循迹周期？"]],
+      speech: "我使用 I2C/SPI 驱动车载 OLED 屏幕，在主循环定时刷新当前模式和超声波距离，方便脱离上位机现场调试。"
+    });
+  }
+  if (/WiFi|ESP8266/i.test(allResText)) {
+    nodes.push({
+      id: "ext_wifi", tier: 2, parent: "comm_root", branch: "个人扩展", name: "📶 检测到 ESP8266 WiFi", file: PROJ.files[0]?.name || "wifi.c", lab: "comm",
+      plain: "检测到你的工程用了 ESP8266 WiFi 模块（AT 指令/TCP/UDP）与上位机通信。",
+      bi: [["AT+CWMODE / AT+CIPSTART", "配置热点或连接路由器并建立 TCP/UDP 透传"], ["波特率常见 115200", "注意和单片机串口波特率严格一致"]],
+      speech: "我的小车通过串口连接 ESP8266 WiFi 模块，配置为 TCP/UDP 透传模式与上位机 Socket 双向通信。"
+    });
+  }
+  return nodes;
+}
+
+function switchCodeSub(sub) {
+  document.querySelectorAll("#scene-code .ptab[data-sub]").forEach(b => b.classList.toggle("active", b.dataset.sub === sub));
+  document.querySelectorAll("#scene-code .subpanel").forEach(p => p.classList.remove("active"));
+  document.getElementById("sub-" + sub).classList.add("active");
+  if (sub === "tree") setTimeout(drawTreeLines, 20);
+}
+
+function renderTechTree() {
+  const nodes = buildTechTreeNodes();
+  const cols = [document.getElementById("treeCol0"), document.getElementById("treeCol1"), document.getElementById("treeCol2")];
+  cols.forEach(c => c.textContent = "");
+
+  let doneCnt = 0;
+  nodes.forEach(n => {
+    const isDone = masteredSet.has(n.id);
+    if (isDone) doneCnt++;
+    const card = document.createElement("div");
+    card.className = "tnode" + (n.id === selNodeId ? " sel" : "") + (isDone ? " done" : "");
+    card.dataset.tid = n.id;
+    card.onclick = () => { selNodeId = n.id; renderTechTree(); };
+
+    const cat = document.createElement("div"); cat.className = "tcat"; cat.textContent = n.branch;
+    const top = document.createElement("div"); top.className = "ttop";
+    const nm = document.createElement("div"); nm.className = "tname"; nm.textContent = n.name;
+    const chk = document.createElement("div"); chk.className = "tchk"; chk.textContent = "✓";
+    top.append(nm, chk);
+    const sub = document.createElement("div"); sub.className = "tsub"; sub.textContent = n.file;
+
+    card.append(cat, top, sub);
+    cols[n.tier].appendChild(card);
+  });
+
+  document.getElementById("treeProgTxt").textContent = `${doneCnt} / ${nodes.length}`;
+  document.getElementById("treeProgFill").style.width = `${Math.round(doneCnt / nodes.length * 100)}%`;
+
+  // Render Right Detail Card
+  const cur = nodes.find(n => n.id === selNodeId) || nodes[0];
+  selNodeId = cur.id;
+  document.getElementById("tdBranch").textContent = cur.branch;
+  document.getElementById("tdFile").textContent = cur.file;
+  document.getElementById("tdTitle").textContent = cur.name;
+  document.getElementById("tdPlain").textContent = "💡 大白话：" + cur.plain;
+  document.getElementById("tdSpeech").textContent = `“${cur.speech}”`;
+
+  const mBtn = document.getElementById("btnMasterNode");
+  const doneNow = masteredSet.has(cur.id);
+  mBtn.textContent = doneNow ? "✓ 已点亮（点击取消）" : "✓ 学会了，点亮它";
+  mBtn.className = doneNow ? "btn sm active" : "btn sm accent";
+
+  // Upstream / Downstream links
+  const linksEl = document.getElementById("tdLinks");
+  linksEl.textContent = "";
+  if (cur.parent) {
+    const p = nodes.find(x => x.id === cur.parent);
+    if (p) {
+      const c = document.createElement("span"); c.className = "rchip";
+      c.textContent = "↑ 上游：" + p.name;
+      c.onclick = () => { selNodeId = p.id; renderTechTree(); };
+      linksEl.appendChild(c);
+    }
+  }
+  nodes.filter(x => x.parent === cur.id).forEach(ch => {
+    const c = document.createElement("span"); c.className = "rchip";
+    c.textContent = "↓ 下游：" + ch.name;
+    c.onclick = () => { selNodeId = ch.id; renderTechTree(); };
+    linksEl.appendChild(c);
+  });
+  if (!linksEl.childNodes.length) {
+    const c = document.createElement("span"); c.className = "rchip"; c.textContent = "终端执行节点（直接驱动硬件或输出）";
+    linksEl.appendChild(c);
+  }
+
+  // Bilingual Code <-> Plain Chinese table
+  const biEl = document.getElementById("tdBilingual");
+  biEl.textContent = "";
+  cur.bi.forEach(([code, zh]) => {
+    const row = document.createElement("div"); row.className = "bi-row";
+    const c = document.createElement("div"); c.className = "bi-code"; c.textContent = code;
+    const z = document.createElement("div"); z.className = "bi-zh"; z.textContent = zh;
+    row.append(c, z);
+    biEl.appendChild(row);
+  });
+
+  const labBtn = document.getElementById("btnJumpLab");
+  labBtn.style.display = cur.lab === "code" ? "none" : "inline-flex";
+  setTimeout(drawTreeLines, 20);
+}
+
+function drawTreeLines() {
+  const wrap = document.getElementById("treeGridWrap");
+  const svg = document.getElementById("treeSvg");
+  if (!wrap || !svg || wrap.clientWidth === 0) return;
+  const wr = wrap.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${wr.width} ${wr.height}`);
+  svg.textContent = "";
+
+  const nodes = buildTechTreeNodes();
+  nodes.forEach(n => {
+    if (!n.parent) return;
+    const pEl = wrap.querySelector(`.tnode[data-tid="${n.parent}"]`);
+    const cEl = wrap.querySelector(`.tnode[data-tid="${n.id}"]`);
+    if (!pEl || !cEl) return;
+    const pr = pEl.getBoundingClientRect(), cr = cEl.getBoundingClientRect();
+    const x1 = pr.right - wr.left, y1 = pr.top + pr.height / 2 - wr.top;
+    const x2 = cr.left - wr.left, y2 = cr.top + cr.height / 2 - wr.top;
+    const mx = (x1 + x2) / 2;
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+    path.setAttribute("fill", "none");
+    const activeEdge = (n.id === selNodeId || n.parent === selNodeId);
+    const doneEdge = masteredSet.has(n.id) && masteredSet.has(n.parent);
+    path.setAttribute("stroke", activeEdge ? "#0071e3" : (doneEdge ? "#16a34a" : "#d4d4d0"));
+    path.setAttribute("stroke-width", activeEdge ? "2.4" : "1.6");
+    svg.appendChild(path);
+  });
+}
+window.addEventListener("resize", () => { if (activeScene === "code") drawTreeLines(); });
+
+function toggleMasterNode() {
+  if (masteredSet.has(selNodeId)) masteredSet.delete(selNodeId);
+  else masteredSet.add(selNodeId);
+  localStorage.setItem("smartcar_tree_done", JSON.stringify([...masteredSet]));
+  renderTechTree();
+}
+function resetTreeProgress() {
+  masteredSet.clear();
+  localStorage.removeItem("smartcar_tree_done");
+  renderTechTree();
+}
+function jumpToLab() {
+  const cur = buildTechTreeNodes().find(n => n.id === selNodeId);
+  if (cur && cur.lab && cur.lab !== "code") switchScene(cur.lab);
+}
+function jumpToRawFile() {
+  const cur = buildTechTreeNodes().find(n => n.id === selNodeId);
+  if (cur) {
+    const idx = PROJ.files.findIndex(f => f.name.toLowerCase() === cur.file.toLowerCase());
+    if (idx >= 0) curFileIdx = idx;
+  }
+  renderCodeExplorer();
+  switchCodeSub("raw");
 }
 
 function resetDefaultProject() {

@@ -3,1158 +3,881 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>智能小车 · 答辩互动学习台（支持导入个人源码）</title>
+<title>SmartCar Lab · 智能小车互动实验台</title>
 <style>
   :root {
-    --bg: #0b0f19;
-    --bg2: #111727;
-    --card: #151c2e;
-    --card2: #1a2338;
-    --border: #26324d;
-    --text: #e8eefc;
-    --muted: #8b99b8;
-    --cyan: #22d3ee;
-    --blue: #4f8cff;
-    --green: #34d399;
-    --red: #f87171;
-    --amber: #fbbf24;
-    --purple: #a78bfa;
+    --bg: #fbfbfa;
+    --surface: #ffffff;
+    --surface2: #f4f4f2;
+    --border: #e6e6e3;
+    --border-strong: #d4d4d0;
+    --text: #111827;
+    --muted: #6b7280;
+    --blue: #0071e3;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
-    font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-    background:
-      radial-gradient(1000px 500px at 85% -10%, rgba(79,140,255,0.16), transparent),
-      radial-gradient(900px 500px at 5% 110%, rgba(34,211,238,0.12), transparent),
-      var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
     color: var(--text);
-    min-height: 100vh;
-    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 20px 48px; }
 
-  /* Topbar */
-  .topbar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
-    padding: 14px 18px; border-radius: 16px;
-    background: linear-gradient(180deg, rgba(26,35,56,0.92), rgba(17,23,39,0.92));
-    border: 1px solid var(--border);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
-    margin-bottom: 16px;
+  /* Apple / Notion Minimal Header */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 13px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(251,251,250,0.88);
+    backdrop-filter: blur(16px);
+    position: sticky; top: 0; z-index: 30;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-icon {
-    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-    background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(79,140,255,0.28));
-    border: 1px solid rgba(34,211,238,0.45); font-size: 20px;
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15.5px; letter-spacing: -.2px; }
+  .logo-badge {
+    width: 26px; height: 26px; border-radius: 7px; background: #111827; color: #fff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700;
   }
-  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: .3px; }
-  .brand h1 span { color: var(--cyan); }
-  .brand .sub { font-size: 12px; color: var(--muted); }
-  .top-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .badge {
-    font-size: 12px; padding: 5px 11px; border-radius: 999px;
-    background: rgba(52,211,153,0.12); color: var(--green);
-    border: 1px solid rgba(52,211,153,0.35); font-weight: 600;
+  .logo span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 2px; }
+
+  .pill-tabs {
+    display: flex; gap: 2px; padding: 3px; border-radius: 10px;
+    background: var(--surface2); border: 1px solid var(--border);
   }
-  .badge.custom {
-    background: rgba(167,139,250,0.15); color: var(--purple);
-    border-color: rgba(167,139,250,0.4);
+  .ptab {
+    cursor: pointer; border: none; background: transparent; color: var(--muted);
+    padding: 6px 14px; border-radius: 7px; font-size: 13px; font-weight: 500;
+    transition: .15s;
   }
+  .ptab:hover { color: var(--text); }
+  .ptab.active {
+    background: var(--surface); color: var(--text); font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+  }
+
   .btn {
-    cursor: pointer; border: 1px solid var(--border); background: var(--card2);
-    color: var(--text); padding: 7px 13px; border-radius: 10px; font-size: 13px;
-    font-weight: 600; transition: .15s; display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--text); padding: 7px 14px; border-radius: 9px; font-size: 13px;
+    font-weight: 500; transition: .15s; display: inline-flex; align-items: center; gap: 6px;
   }
-  .btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
-  .btn.primary {
-    background: linear-gradient(135deg, #2563eb, #0891b2); border-color: rgba(34,211,238,0.5);
-    color: #fff; box-shadow: 0 4px 16px rgba(34,211,238,0.22);
+  .btn:hover { background: var(--surface2); border-color: #bcbcb7; }
+  .btn.accent {
+    background: #111827; border-color: #111827; color: #ffffff; font-weight: 600;
   }
-  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-  .btn.active {
-    background: rgba(34,211,238,0.18); border-color: var(--cyan); color: var(--cyan);
+  .btn.accent:hover { background: #272f3f; }
+  .btn.active { background: #eff6ff; border-color: var(--blue); color: var(--blue); font-weight: 600; }
+
+  /* Main Stage */
+  .stage {
+    flex: 1; max-width: 1280px; width: 100%; margin: 0 auto;
+    padding: 28px 28px 40px;
+  }
+  .scene { display: none; }
+  .scene.active { display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px; align-items: start; animation: fade .18s ease; }
+  .scene.centered.active { display: flex; justify-content: center; }
+  @media (max-width: 960px) {
+    .scene.active { grid-template-columns: 1fr; }
+    .nav { flex-wrap: wrap; padding: 12px 16px; }
+    .stage { padding: 16px; }
+  }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Canvas Hero Card */
+  .hero {
+    position: relative; border-radius: 18px; overflow: hidden;
+    background: #f7f7f5;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .hero canvas { display: block; width: 100%; height: 500px; cursor: grab; }
+  .hero canvas:active { cursor: grabbing; }
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    background: rgba(255,255,255,0.9); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 13px; font-size: 12.5px; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 7px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .hud-pill strong { color: var(--text); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 600; }
+  .hud-bottom {
+    position: absolute; bottom: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 7px;
   }
 
-  /* Dropzone strip */
-  .drop-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 14px; border-radius: 12px; margin-bottom: 14px;
-    background: rgba(21,28,46,0.75); border: 1px dashed #33456b; font-size: 12.5px; color: var(--muted);
-    transition: .2s;
+  /* Clean Right Inspector */
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 22px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
   }
-  .drop-bar.dragover { border-color: var(--cyan); background: rgba(34,211,238,0.1); color: var(--text); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip {
-    font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
-    background: rgba(79,140,255,0.12); border: 1px solid rgba(79,140,255,0.3); color: #bdd4ff;
-    font-family: Consolas, monospace;
+  .card-title {
+    font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: .3px;
+    margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
   }
-
-  /* Tabs */
-  .tabs {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
-  }
-  .tab {
-    flex: 1 1 160px; cursor: pointer; padding: 11px 14px; border-radius: 12px;
-    background: var(--card); border: 1px solid var(--border); color: var(--muted);
-    font-weight: 700; font-size: 13.5px; text-align: center; transition: .18s;
-    user-select: none;
-  }
-  .tab:hover { color: var(--text); border-color: #3a4c74; }
-  .tab.active {
-    background: linear-gradient(180deg, rgba(34,211,238,0.18), rgba(79,140,255,0.1));
-    border-color: var(--cyan); color: #effcff;
-    box-shadow: 0 0 18px rgba(34,211,238,0.18) inset;
+  .card-title code {
+    color: var(--text); background: var(--surface2); padding: 2px 8px; border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px;
   }
 
-  /* Panels & Grid */
-  .view { display: none; }
-  .view.active { display: block; animation: fadeIn .2s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-
-  .grid2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
-  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
-
-  .panel {
-    background: linear-gradient(180deg, #161f33, #111828);
-    border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px;
-    box-shadow: 0 8px 26px rgba(0,0,0,0.28);
+  /* Telemetry Big Numbers */
+  .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .metric {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
   }
-  .panel h2 { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-  .panel h2 .tag {
-    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-    background: rgba(34,211,238,0.14); color: var(--cyan); font-family: Consolas, monospace;
-  }
-  .desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .metric .k { font-size: 12px; color: var(--muted); }
+  .metric .v { font-size: 21px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 3px; color: var(--text); }
 
-  /* Sliders & Controls */
-  .ctrl-row { display: flex; align-items: center; gap: 10px; margin: 9px 0; font-size: 13px; }
-  .ctrl-row label { min-width: 112px; color: var(--muted); font-weight: 600; }
-  .ctrl-row input[type="range"] { flex: 1; accent-color: var(--cyan); cursor: pointer; }
-  .ctrl-row .val { min-width: 72px; text-align: right; font-family: Consolas, monospace; font-weight: 700; color: var(--amber); }
+  /* Minimal Slider */
+  .srow { margin: 14px 0; }
+  .srow-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .srow-top span:first-child { color: var(--muted); }
+  .srow-top span:last-child { font-family: ui-monospace, Consolas, monospace; font-weight: 600; color: var(--text); }
+  input[type="range"] { width: 100%; accent-color: #111827; cursor: pointer; height: 4px; }
 
-  .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px; }
-  @media (max-width: 560px) { .preset-grid { grid-template-columns: repeat(2, 1fr); } }
-
-  /* Motor Bars */
-  .motor-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
-  .m-card {
-    background: #0d1322; border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center;
+  /* Collapsible Defense Tip & Code */
+  details {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 15px 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
   }
-  .m-track {
-    position: relative; height: 96px; width: 26px; margin: 6px auto;
-    background: #090d18; border-radius: 7px; border: 1px solid #222e48; overflow: hidden;
+  summary {
+    cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--text);
+    list-style: none; display: flex; justify-content: space-between; align-items: center;
   }
-  .m-mid { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #3b4a6b; }
-  .m-fill { position: absolute; left: 2px; right: 2px; border-radius: 4px; transition: .12s; }
-  .m-name { font-size: 12px; font-weight: 700; color: var(--text); }
-  .m-val { font-size: 12.5px; font-family: Consolas, monospace; font-weight: 800; }
-  .m-pin { font-size: 10.5px; color: var(--muted); font-family: Consolas, monospace; margin-top: 2px; }
-
-  /* Formula / Callout Box */
-  .callout {
-    margin-top: 12px; padding: 11px 13px; border-radius: 12px;
-    background: rgba(34,211,238,0.07); border: 1px solid rgba(34,211,238,0.25);
-    font-size: 12.5px;
-  }
-  .callout.amber { background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.3); }
-  .callout.green { background: rgba(52,211,153,0.08); border-color: rgba(52,211,153,0.3); }
-  .callout strong { color: #fff; }
-  .codebox {
-    background: #090d18; border: 1px solid var(--border); border-radius: 10px;
-    padding: 11px 13px; font-family: Consolas, "Cascadia Code", monospace;
-    font-size: 12px; color: #cde2ff; overflow-x: auto; white-space: pre; line-height: 1.55;
-    margin-top: 10px;
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "展开 ▾"; font-size: 12px; color: var(--muted); font-weight: 400; }
+  details[open] summary::after { content: "收起 ▴"; }
+  .det-body { margin-top: 12px; font-size: 13.5px; color: #374151; line-height: 1.75; }
+  .det-body code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; color: #111827; }
+  pre.code {
+    margin-top: 10px; background: #f5f5f3; border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px; color: #1f2937; overflow-x: auto; line-height: 1.65;
   }
 
-  /* Ultrasonic deadzone bar */
-  .dz-bar {
-    position: relative; height: 34px; border-radius: 10px; overflow: hidden;
-    background: #0b1020; border: 1px solid var(--border); margin: 12px 0;
+  /* Quiz Centered */
+  .quiz-wrap { width: 100%; max-width: 700px; }
+  .q-opt {
+    width: 100%; text-align: left; cursor: pointer;
+    padding: 14px 16px; margin: 9px 0; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-size: 14.5px; transition: .15s;
   }
-  .dz-zone { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
-  .dz-marker {
-    position: absolute; top: 0; bottom: 0; width: 4px; background: #fff;
-    box-shadow: 0 0 10px #fff; transition: left .1s;
-  }
+  .q-opt:hover { border-color: #9ca3af; background: #f3f3f0; }
+  .q-opt.ok { background: #f0fdf4; border-color: var(--green); color: #14532d; font-weight: 500; }
+  .q-opt.no { background: #fef2f2; border-color: var(--red); color: #7f1d1d; }
 
-  /* IR Sensors */
-  .ir-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
-  .ir-btn {
-    cursor: pointer; padding: 12px 8px; border-radius: 12px; text-align: center;
-    background: #0d1322; border: 2px solid var(--border); transition: .15s; user-select: none;
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(17,24,39,0.35); backdrop-filter: blur(4px);
+    display: none; place-items: center; z-index: 100; padding: 20px;
   }
-  .ir-btn.black {
-    background: rgba(248,113,113,0.16); border-color: var(--red);
-    box-shadow: 0 0 16px rgba(248,113,113,0.28);
+  .modal-bg.open { display: grid; }
+  .modal {
+    width: 100%; max-width: 500px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.14);
   }
-  .ir-dot {
-    width: 18px; height: 18px; border-radius: 50%; margin: 0 auto 6px;
-    background: #2c3752; border: 2px solid #48587e;
+  .dropzone {
+    margin: 16px 0; padding: 26px 20px; border-radius: 14px; text-align: center;
+    border: 1.5px dashed var(--border-strong); background: var(--bg);
+    color: var(--muted); font-size: 13.5px; transition: .18s;
   }
-  .ir-btn.black .ir-dot { background: var(--red); border-color: #fecaca; box-shadow: 0 0 10px var(--red); }
-
-  /* Pipeline nodes */
-  .pipe {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    margin: 14px 0;
+  .dropzone.over { background: #eff6ff; border-color: var(--blue); color: var(--text); }
+  .inp {
+    width: 100%; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text);
+    padding: 9px 12px; border-radius: 9px; font-size: 13px; outline: none;
   }
-  .pnode {
-    flex: 1 1 140px; cursor: pointer; padding: 12px 10px; border-radius: 12px;
-    background: #0e1424; border: 1px solid var(--border); text-align: center; transition: .2s;
-  }
-  .pnode:hover, .pnode.sel { border-color: var(--cyan); background: rgba(34,211,238,0.12); }
-  .pnode.pulse {
-    border-color: var(--amber); box-shadow: 0 0 22px rgba(251,191,36,0.55);
-    transform: scale(1.03);
-  }
-  .pnode .pt { font-size: 13px; font-weight: 800; }
-  .pnode .ps { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; margin-top: 3px; }
-  .parrow { color: var(--muted); font-weight: 800; font-size: 16px; }
-
-  /* Quiz */
-  .quiz-opt {
-    display: block; width: 100%; text-align: left; cursor: pointer;
-    padding: 11px 14px; margin: 8px 0; border-radius: 11px;
-    background: #0f1526; border: 1px solid var(--border); color: var(--text);
-    font-size: 13.5px; transition: .15s;
-  }
-  .quiz-opt:hover { border-color: var(--blue); background: #162038; }
-  .quiz-opt.correct { background: rgba(52,211,153,0.16); border-color: var(--green); color: #d1fae5; }
-  .quiz-opt.wrong { background: rgba(248,113,113,0.16); border-color: var(--red); color: #fee2e2; }
-  .progress-bar { height: 8px; border-radius: 999px; background: #0d1322; overflow: hidden; margin: 10px 0 14px; }
-  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width .25s; }
-
-  /* Inputs */
-  .text-in {
-    background: #0b1020; border: 1px solid var(--border); color: var(--text);
-    padding: 7px 11px; border-radius: 9px; font-size: 12.5px; outline: none;
-  }
-  .text-in:focus { border-color: var(--cyan); }
-  .stat-mini {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
-  }
-  .sm-box {
-    background: #0d1322; border: 1px solid var(--border); border-radius: 10px;
-    padding: 9px; text-align: center;
-  }
-  .sm-box .k { font-size: 11px; color: var(--muted); }
-  .sm-box .v { font-size: 16px; font-weight: 800; font-family: Consolas, monospace; margin-top: 2px; }
+  .inp:focus { border-color: #111827; background: #fff; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <!-- Topbar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">🏎️</div>
-      <div>
-        <h1>智能小车 · <span>答辩互动学习台</span></h1>
-        <div class="sub">STM32F103C8T6 + 麦轮 + 超声波 + 红外 PID + WebSocket 上位机</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <span id="projBadge" class="badge">当前：默认整合工程</span>
-      <label class="btn primary" for="fileInput">📂 导入我的源码</label>
-      <input id="fileInput" type="file" multiple accept=".c,.h,.py,.html,.js,.txt" style="display:none" />
-      <label class="btn" for="dirInput">📁 导入整个文件夹</label>
-      <input id="dirInput" type="file" webkitdirectory multiple style="display:none" />
-      <button id="resetBtn" class="btn sm" style="display:none">↺ 恢复默认</button>
-    </div>
-  </header>
 
-  <!-- Dropzone & Detected Summary -->
-  <div id="dropBar" class="drop-bar">
-    <div id="dropHint">💡 <strong>全班同学通用：</strong>直接把你的 <code>User/</code> 源码文件拖到这里，浏览器<strong>本地解析</strong>（不上传服务器），3 秒生成你的专属引脚、PWM、PID 参数和答辩题库！</div>
-    <div id="detectedChips" class="chips"></div>
+<header class="nav">
+  <div class="logo">
+    <div class="logo-badge">S</div>
+    SmartCar Lab <span id="projLabel">/ STM32 整合工程</span>
   </div>
-
-  <!-- Navigation Tabs -->
-  <nav class="tabs">
-    <div class="tab active" data-tab="motor">🚗 1. 麦轮 &amp; PWM 实验室</div>
-    <div class="tab" data-tab="ultra">📡 2. 超声波 EXTI 示波器</div>
-    <div class="tab" data-tab="line">🛤️ 3. 红外 PID &amp; 过直角</div>
-    <div class="tab" data-tab="pipe">🔗 4. 全链路动画 &amp; 源码</div>
-    <div class="tab" data-tab="quiz">🎓 5. 模拟答辩老师抽查</div>
+  <nav class="pill-tabs">
+    <button class="ptab active" data-scene="drive">麦轮驾驶场</button>
+    <button class="ptab" data-scene="radar">超声波雷达</button>
+    <button class="ptab" data-scene="track">自动巡线</button>
+    <button class="ptab" data-scene="quiz">答辩抽查</button>
   </nav>
+  <button class="btn accent" onclick="openModal()">导入我的源码</button>
+</header>
 
-  <!-- ==================== TAB 1: MOTOR ==================== -->
-  <section id="view-motor" class="view active">
-    <div class="grid2">
-      <div class="panel">
-        <h2>麦轮运动学可视化 <span class="tag" id="mFileTag">motor.c</span></h2>
-        <p class="desc">点击预设动作或拖动滑块，观察 4 个麦轮怎么通过 45° 滚子合力实现前后、横移、原地转和走弧线。</p>
-        <div class="preset-grid">
-          <button class="btn sm" onclick="setVec(0,600,0)">▲ 前进 @CAR_F</button>
-          <button class="btn sm" onclick="setVec(0,-600,0)">▼ 后退 @CAR_B</button>
-          <button class="btn sm" onclick="setVec(-600,0,0)">⇤ 左移 @CAR_L</button>
-          <button class="btn sm" onclick="setVec(600,0,0)">⇥ 右移 @CAR_R</button>
-          <button class="btn sm" onclick="setVec(0,0,600)">↺ 左转 @CAR_TL</button>
-          <button class="btn sm" onclick="setVec(0,0,-600)">↻ 右转 @CAR_TR</button>
-          <button class="btn sm" onclick="setVec(0,600,450)">↖ 弧线 W+A</button>
-          <button class="btn sm" onclick="setVec(0,600,-450)">↗ 弧线 W+D</button>
+<main class="stage">
+  <!-- ==================== SCENE 1: MECANUM DRIVE ==================== -->
+  <section id="scene-drive" class="scene active">
+    <div class="hero">
+      <div class="hud-top">
+        <div class="hud-pill">键盘 <strong>W A S D</strong> · 横移 <strong>Z / X</strong> · 弧线 <strong>W+A</strong></div>
+        <div class="hud-pill">指令 <strong id="hudCmd">@CAR_S</strong></div>
+      </div>
+      <canvas id="cvDrive"></canvas>
+      <div class="hud-bottom">
+        <button class="btn" onpointerdown="holdVec(0,600,0)" onpointerup="releaseVec()" onpointerleave="releaseVec()">▲ 前进</button>
+        <button class="btn" onpointerdown="holdVec(0,-600,0)" onpointerup="releaseVec()" onpointerleave="releaseVec()">▼ 后退</button>
+        <button class="btn" onpointerdown="holdVec(-600,0,0)" onpointerup="releaseVec()" onpointerleave="releaseVec()">⇤ 左移</button>
+        <button class="btn" onpointerdown="holdVec(600,0,0)" onpointerup="releaseVec()" onpointerleave="releaseVec()">⇥ 右移</button>
+        <button class="btn" onpointerdown="holdVec(0,0,600)" onpointerup="releaseVec()" onpointerleave="releaseVec()">↺ 左转</button>
+        <button class="btn" onpointerdown="holdVec(0,600,450)" onpointerup="releaseVec()" onpointerleave="releaseVec()">↖ 走弧线</button>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="card-title"><span>四轮实时 PWM</span><code id="pwmInfo">TIM2/TIM4 · 1.0kHz</code></div>
+        <div class="metrics">
+          <div class="metric"><div class="k">M4 左前 (PB8/9)</div><div class="v" id="dM4">0</div></div>
+          <div class="metric"><div class="k">M3 右前 (PB6/7)</div><div class="v" id="dM3">0</div></div>
+          <div class="metric"><div class="k">M1 左后 (PA0/1)</div><div class="v" id="dM1">0</div></div>
+          <div class="metric"><div class="k">M2 右后 (PA2/3)</div><div class="v" id="dM2">0</div></div>
         </div>
-
-        <div class="ctrl-row">
-          <label>前后 vy (前进+)</label>
-          <input id="slVy" type="range" min="-800" max="800" step="50" value="600" />
-          <span class="val" id="valVy">+600</span>
-        </div>
-        <div class="ctrl-row">
-          <label>横移 vx (右移+)</label>
-          <input id="slVx" type="range" min="-800" max="800" step="50" value="0" />
-          <span class="val" id="valVx">0</span>
-        </div>
-        <div class="ctrl-row">
-          <label>自转 ω (逆时针+)</label>
-          <input id="slOm" type="range" min="-800" max="800" step="50" value="0" />
-          <span class="val" id="valOm">0</span>
-        </div>
-
-        <!-- Top-down Car SVG -->
-        <div style="display:flex;justify-content:center;margin-top:8px;">
-          <svg id="carSvg" viewBox="0 0 320 230" width="100%" style="max-width:340px;">
-            <defs>
-              <marker id="arrG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
-              </marker>
-              <marker id="arrR" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
-              </marker>
-              <marker id="arrC" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <!-- Chassis -->
-            <rect x="95" y="42" width="130" height="146" rx="18" fill="#131c30" stroke="#354870" stroke-width="2.5"/>
-            <polygon points="160,26 146,42 174,42" fill="#22d3ee"/>
-            <text x="160" y="64" fill="#8b99b8" font-size="11" text-anchor="middle">车头 FRONT</text>
-            <!-- Resultant vector -->
-            <line id="vecLine" x1="160" y1="115" x2="160" y2="75" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrC)"/>
-            <text id="vecLabel" x="160" y="138" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="middle">前进</text>
-
-            <!-- Wheel 4 (Front-Left) -->
-            <rect id="w4" x="58" y="48" width="28" height="54" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
-            <line x1="62" y1="60" x2="82" y2="72" stroke="#64748b" stroke-width="2"/>
-            <line x1="62" y1="76" x2="82" y2="88" stroke="#64748b" stroke-width="2"/>
-            <text x="34" y="72" fill="#e8eefc" font-size="11" font-weight="bold" text-anchor="middle">M4左前</text>
-            <line id="wa4" x1="72" y1="92" x2="72" y2="56" stroke="#34d399" stroke-width="3" marker-end="url(#arrG)"/>
-
-            <!-- Wheel 3 (Front-Right) -->
-            <rect id="w3" x="234" y="48" width="28" height="54" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
-            <line x1="258" y1="60" x2="238" y2="72" stroke="#64748b" stroke-width="2"/>
-            <line x1="258" y1="76" x2="238" y2="88" stroke="#64748b" stroke-width="2"/>
-            <text x="288" y="72" fill="#e8eefc" font-size="11" font-weight="bold" text-anchor="middle">M3右前</text>
-            <line id="wa3" x1="248" y1="92" x2="248" y2="56" stroke="#34d399" stroke-width="3" marker-end="url(#arrG)"/>
-
-            <!-- Wheel 1 (Rear-Left) -->
-            <rect id="w1" x="58" y="128" width="28" height="54" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
-            <line x1="82" y1="140" x2="62" y2="152" stroke="#64748b" stroke-width="2"/>
-            <line x1="82" y1="156" x2="62" y2="168" stroke="#64748b" stroke-width="2"/>
-            <text x="34" y="156" fill="#e8eefc" font-size="11" font-weight="bold" text-anchor="middle">M1左后</text>
-            <line id="wa1" x1="72" y1="172" x2="72" y2="136" stroke="#34d399" stroke-width="3" marker-end="url(#arrG)"/>
-
-            <!-- Wheel 2 (Rear-Right) -->
-            <rect id="w2" x="234" y="128" width="28" height="54" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
-            <line x1="238" y1="140" x2="258" y2="152" stroke="#64748b" stroke-width="2"/>
-            <line x1="238" y1="156" x2="258" y2="168" stroke="#64748b" stroke-width="2"/>
-            <text x="288" y="156" fill="#e8eefc" font-size="11" font-weight="bold" text-anchor="middle">M2右后</text>
-            <line id="wa2" x1="248" y1="172" x2="248" y2="136" stroke="#34d399" stroke-width="3" marker-end="url(#arrG)"/>
-          </svg>
+        <div class="srow" style="margin-top:18px;margin-bottom:0">
+          <div class="srow-top"><span>最高速度 (@SPD)</span><span id="spdTxt">600</span></div>
+          <input id="slSpd" type="range" min="200" max="1000" step="50" value="600" />
         </div>
       </div>
 
-      <div class="panel">
-        <h2>四轮 PWM 输出与公式实时拆解 <span class="tag" id="pwmFreqTag">1.0 kHz</span></h2>
-        <div class="motor-bars" id="motorBars"></div>
-
-        <div class="codebox" id="motorFormulaBox"></div>
-
-        <div class="callout amber">
-          <strong>🎯 答辩必背：PWM 频率 &amp; L9110 极性</strong><br/>
-          <span id="pwmExplain">
-            STM32 主频 72MHz，<code>PSC = 71</code>（72分频得 1MHz），<code>ARR = 1000</code> → PWM 频率 = <strong>1kHz</strong>。<br/>
-            L9110 每路电机占 2 个通道：正转一高一低，反转<strong>两通道对调</strong>。因为左右轮镜像安装，左侧轮（M1/M4）与右侧轮（M2/M3）正转通道极性相反。
-          </span>
+      <details open>
+        <summary>答辩要点：麦轮与 PWM 频率</summary>
+        <div class="det-body">
+          <strong>PWM 频率：</strong>72MHz ÷ (<span id="tPsc">71</span>+1) ÷ <span id="tArr">1000</span> = <strong id="tFreq">1.0 kHz</strong>。<br/>
+          <strong>麦轮原理：</strong>将前后 <code>vy</code>、横移 <code>vx</code>、自转 <code>ω</code> 线性叠加到 4 轮；对角轮反向时，45° 滚子抵消前后分力、合成横向推力实现平移。
+          <pre class="code">Motor_Set(1, vy - vx - omega); // 左后
+Motor_Set(2, vy + vx + omega); // 右后
+Motor_Set(3, vy - vx + omega); // 右前
+Motor_Set(4, vy + vx - omega); // 左前</pre>
         </div>
-      </div>
+      </details>
     </div>
   </section>
 
-  <!-- ==================== TAB 2: ULTRASONIC ==================== -->
-  <section id="view-ultra" class="view">
-    <div class="grid2">
-      <div class="panel">
-        <h2>HC-SR04 超声波测距 &amp; EXTI 示波器 <span class="tag" id="uPinTag">PB15 / PC15</span></h2>
-        <p class="desc">拖动障碍物距离，观察 Trig 触发脉冲、Echo 回波脉宽、TIM3 硬件计数以及最终厘米数是怎么一步步算出来的。</p>
+  <!-- ==================== SCENE 2: ULTRASONIC RADAR ==================== -->
+  <section id="scene-radar" class="scene">
+    <div class="hero">
+      <div class="hud-top">
+        <div class="hud-pill">直接用鼠标左右拖动红色障碍物</div>
+        <div class="hud-pill">状态 <strong id="rState">死区停车</strong></div>
+      </div>
+      <canvas id="cvRadar"></canvas>
+      <div class="hud-bottom">
+        <button id="btnLostEcho" class="btn" onclick="toggleNoEcho()">模拟无回波超时 (&gt;70ms)</button>
+      </div>
+    </div>
 
-        <div class="ctrl-row">
-          <label>障碍物距离</label>
-          <input id="slDist" type="range" min="5" max="420" value="28" />
-          <span class="val" id="valDist">28 cm</span>
+    <div class="side">
+      <div class="card">
+        <div class="card-title"><span>HC-SR04 实时遥测</span><code id="uPins">PB15 / PC15 · TIM3</code></div>
+        <div class="metrics">
+          <div class="metric"><div class="k">测得距离 g_cm</div><div class="v" id="rDist" style="color:var(--blue)">20 cm</div></div>
+          <div class="metric"><div class="k">TIM3->CNT (2μs/格)</div><div class="v" id="rCnt">588</div></div>
         </div>
-        <div class="ctrl-row">
-          <label>跟随目标 g_follow</label>
+        <div class="srow" style="margin-top:16px;margin-bottom:0">
+          <div class="srow-top"><span>跟随目标距离 (@DIST)</span><span id="rFollowTxt">20 cm</span></div>
           <input id="slFollow" type="range" min="10" max="50" value="20" />
-          <span class="val" id="valFollow">20 cm</span>
-        </div>
-        <div class="ctrl-row">
-          <label>异常测试</label>
-          <button id="btnNoEcho" class="btn sm">⚡ 模拟无回波超时 (&gt;70ms)</button>
-        </div>
-
-        <!-- Oscilloscope SVG -->
-        <svg viewBox="0 0 460 155" width="100%" style="background:#090d18;border:1px solid var(--border);border-radius:12px;margin-top:8px;">
-          <text x="12" y="22" fill="#22d3ee" font-size="11" font-family="Consolas">CH1 Trig (PB15): 15us 触发</text>
-          <polyline points="12,48 42,48 42,28 58,28 58,48 448,48" fill="none" stroke="#22d3ee" stroke-width="2.2"/>
-
-          <text x="12" y="80" fill="#34d399" font-size="11" font-family="Consolas">CH2 Echo (PC15 EXTI15双边沿): 高电平宽度 = 往返时间</text>
-          <polyline id="echoWave" points="12,118 76,118 76,90 180,90 180,118 448,118" fill="none" stroke="#34d399" stroke-width="2.4"/>
-          <text id="riseTxt" x="76" y="136" fill="#fbbf24" font-size="10.5" text-anchor="middle">↑上升沿: TIM3->CNT=0</text>
-          <text id="fallTxt" x="180" y="136" fill="#f87171" font-size="10.5" text-anchor="middle">↓下降沿: 读CNT算距离</text>
-        </svg>
-
-        <div class="stat-mini">
-          <div class="sm-box"><div class="k">TIM3->CNT (2μs/格)</div><div class="v" id="uCnt" style="color:var(--cyan)">823</div></div>
-          <div class="sm-box"><div class="k">回波时间 (μs)</div><div class="v" id="uUs" style="color:var(--amber)">1646</div></div>
-          <div class="sm-box"><div class="k">最终输出 g_cm</div><div class="v" id="uOut" style="color:var(--green)">28 cm</div></div>
         </div>
       </div>
 
-      <div class="panel">
-        <h2>跟随模式 ±6cm 死区控制 <span class="tag">main.c</span></h2>
-        <p class="desc">为什么目标距离 20cm 时，14~26cm 之间小车不前进也不后退？拖动左侧距离条直观感受<strong>迟滞死区防抖</strong>。</p>
-
-        <div class="dz-bar" id="dzBar">
-          <div id="dzBack" class="dz-zone" style="background:rgba(248,113,113,0.28);color:#fecaca;">太近 → 后退</div>
-          <div id="dzStop" class="dz-zone" style="background:rgba(52,211,153,0.28);color:#d1fae5;">±6cm 死区停车</div>
-          <div id="dzFwd" class="dz-zone" style="background:rgba(79,140,255,0.25);color:#dbeafe;">太远 → 前进</div>
-          <div id="dzMarker" class="dz-marker"></div>
+      <details open>
+        <summary>答辩要点：EXTI 中断与 ±6cm 死区</summary>
+        <div class="det-body">
+          <strong>不卡死设计：</strong>PC15 用 <strong>EXTI 双边沿中断</strong>，上升沿清 <code>TIM3->CNT=0</code>，下降沿读值；TIM3 2μs/格、周期 131ms（&gt;66ms 无溢出中断），主循环加 <strong>70ms 超时保护</strong>。<br/>
+          <strong>为什么加 ±6cm 死区：</strong>超声波有 1~2cm 波动，加死区后小车停在目标附近不会来回抽搐。
+          <pre class="code">// 声速 340m/s 往返/2 = 0.017 cm/us
+g_cm = (TIM3->CNT * 2 * 17) / 1000;</pre>
         </div>
+      </details>
+    </div>
+  </section>
 
-        <div class="callout green" id="followActionBox"></div>
+  <!-- ==================== SCENE 3: LINE TRACKING ==================== -->
+  <section id="scene-track" class="scene">
+    <div class="hero">
+      <div class="hud-top">
+        <div class="hud-pill">四路红外 <strong id="tMask">0110 (6)</strong></div>
+        <div class="hud-pill">状态 <strong id="tMode">PID 巡线中</strong></div>
+      </div>
+      <canvas id="cvTrack"></canvas>
+      <div class="hud-bottom">
+        <button id="btnRunTrack" class="btn accent" onclick="toggleTrackRun()">暂停巡线</button>
+        <button class="btn" onclick="resetTrackCar(0)">放回直线段</button>
+        <button class="btn" onclick="resetTrackCar(1)">放到 90° 直角前</button>
+      </div>
+    </div>
 
-        <div class="codebox" id="ultraCodeBox"></div>
+    <div class="side">
+      <div class="card">
+        <div class="card-title"><span>整数 PID 实时计算</span><code id="lPins">PB0,1,4,5</code></div>
+        <div class="metrics">
+          <div class="metric"><div class="k">加权误差 err</div><div class="v" id="lErr">0</div></div>
+          <div class="metric"><div class="k">转向输出 corr</div><div class="v" id="lCorr" style="color:var(--green)">0</div></div>
+        </div>
+        <div class="srow" style="margin-top:14px">
+          <div class="srow-top"><span>比例 KP（纠偏力度）</span><span id="lKpTxt">120</span></div>
+          <input id="slKp" type="range" min="30" max="220" value="120" />
+        </div>
+        <div class="srow" style="margin-bottom:0">
+          <div class="srow-top"><span>微分 KD（抑制画龙）</span><span id="lKdTxt">90</span></div>
+          <input id="slKd" type="range" min="0" max="180" value="90" />
+        </div>
+      </div>
 
-        <div class="callout">
-          <strong>🎯 答辩必背：为什么用 EXTI + TIM3 而不是 while 死等？</strong><br/>
-          1) <code>TIM3</code> 预分频 143（500kHz → <strong>2μs/计数</strong>），满量程 65535 = <strong>131ms</strong>（大于超量程回波 66ms），全程<strong>零溢出中断</strong>。<br/>
-          2) 主循环用 <code>DWT</code> 做 <strong>70ms 超时保护</strong>，无回波或 &gt;400cm 返回 0 自动停车，绝不卡死。
+      <details open>
+        <summary>答辩要点：四位掩码与 90° 直角策略</summary>
+        <div class="det-body">
+          <strong>四位掩码：</strong>压黑线输出低电平 0，取反后拼成 4 位二进制（如 <code>0110=6</code>），权重 <code>{-3,-1,+1,+3}</code> 放大 100 倍做<strong>整数 PID</strong>。<br/>
+          <strong>90° 直角秘诀：</strong>四路全黑或连续丢线时清空积分，调用 <code>Car_Move(0,0,spin)</code> 利用麦轮<strong>零半径原地旋转</strong>，绝不冲出赛道。
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 4: DEFENSE QUIZ ==================== -->
+  <section id="scene-quiz" class="scene centered">
+    <div class="quiz-wrap">
+      <div class="card" style="padding:28px 32px;">
+        <div class="card-title">
+          <span>答辩模拟抽查 · <code id="qFile">motor.c</code></span>
+          <span id="qCount" style="color:var(--text);font-weight:600">1 / 8</span>
+        </div>
+        <div id="qText" style="font-size:18px;font-weight:600;line-height:1.55;margin-bottom:18px;"></div>
+        <div id="qOpts"></div>
+        <div id="qFb" style="display:none;margin-top:16px;padding:15px 18px;border-radius:12px;background:#f5f5f3;border:1px solid var(--border);font-size:13.5px;line-height:1.75;color:#1f2937;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px;">
+          <button class="btn" onclick="stepQ(-1)">← 上一题</button>
+          <span id="qScore" style="font-size:13px;color:var(--muted)">已答 0 · 正确 0</span>
+          <button class="btn accent" onclick="stepQ(1)">下一题 →</button>
         </div>
       </div>
     </div>
   </section>
+</main>
 
-  <!-- ==================== TAB 3: LINE PID ==================== -->
-  <section id="view-line" class="view">
-    <div class="grid2">
-      <div class="panel">
-        <h2>4 路红外循迹 &amp; 过直角模拟器 <span class="tag" id="lPinTag">PB0,1,4,5</span></h2>
-        <p class="desc">点击下方 4 个探头（变红 = 压到黑线，低电平 0），或点快捷场景，看 4 位掩码、整数 PID 和麦轮过直角是怎么联动的。</p>
-
-        <div class="preset-grid">
-          <button class="btn sm" onclick="setIR(0b0110)">居中直行 (0110)</button>
-          <button class="btn sm" onclick="setIR(0b0100)">轻微右偏 (0100)</button>
-          <button class="btn sm" onclick="setIR(0b1000)">严重右偏 (1000)</button>
-          <button class="btn sm" onclick="setIR(0b0001)">严重左偏 (0001)</button>
-          <button class="btn sm" onclick="setIR(0b1111)">⬛ 90°直角全黑</button>
-          <button class="btn sm" onclick="setIR(0b0000, true)">⬜ 持续丢线全白</button>
-        </div>
-
-        <div class="ir-row" id="irRow"></div>
-
-        <div class="ctrl-row"><label>比例系数 KP</label><input id="slKp" type="range" min="20" max="240" value="120"/><span class="val" id="valKp">120</span></div>
-        <div class="ctrl-row"><label>微分系数 KD</label><input id="slKd" type="range" min="0" max="200" value="90"/><span class="val" id="valKd">90</span></div>
-        <div class="ctrl-row"><label>积分系数 KI</label><input id="slKi" type="range" min="0" max="30" value="6"/><span class="val" id="valKi">6</span></div>
-
-        <div class="stat-mini">
-          <div class="sm-box"><div class="k">4位掩码 b</div><div class="v" id="irMask" style="color:var(--cyan)">0110 (6)</div></div>
-          <div class="sm-box"><div class="k">加权误差 err</div><div class="v" id="irErr" style="color:var(--amber)">0</div></div>
-          <div class="sm-box"><div class="k">PID输出 corr</div><div class="v" id="irCorr" style="color:var(--green)">0</div></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>小车决策结果与 PID 拆解 <span class="tag">line.c</span></h2>
-        <div class="callout green" id="lineDecision"></div>
-        <div class="codebox" id="lineCalcBox"></div>
-        <div class="callout amber">
-          <strong>🎯 答辩必背：为什么全黑 / 丢线时原地旋转？</strong><br/>
-          普通两轮车遇到 90° 直角容易画大弧冲出赛道。本代码利用<strong>麦轮零半径原地旋转</strong>特性：一旦检测到 4 路全黑（压到横线）或连续 5 次全白（丢线），立即清零积分并执行 <code>Car_Move(0, 0, spin)</code>，朝上次偏离方向 <code>lastErr</code> 原地转，直到重新抓到黑线再切回 PID！
-        </div>
-      </div>
+<!-- ==================== IMPORT & AI MODAL ==================== -->
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-size:16.5px;font-weight:700;">导入你的小车源码（全班通用）</h2>
+      <button class="btn" style="padding:4px 10px" onclick="closeModal()">✕</button>
     </div>
-  </section>
+    <p style="font-size:13px;color:var(--muted);margin-top:6px;">纯浏览器本地解析，代码不上传任何服务器。自动提取你的 PWM 频率、PID 参数与定时器并同步到所有实验台。</p>
 
-  <!-- ==================== TAB 4: PIPELINE ==================== -->
-  <section id="view-pipe" class="view">
-    <div class="panel">
-      <h2>全链路数据流动画 &amp; 源码透视 <span class="tag" id="commTag">USART1 9600 + WebSocket</span></h2>
-      <p class="desc">点一个指令按钮看数据包怎么在 5 个模块之间穿梭；点击任意模块节点查看核心代码和老师必问点。</p>
-
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <button class="btn sm primary" onclick="firePacket('down','@CAR_FL','浏览器按住 W+A → 组合键走左前弧线')">▶ 发送 @CAR_FL (弧线)</button>
-        <button class="btn sm primary" onclick="firePacket('down','@MODE_L','切换红外循迹模式（先 Car_Stop 再切）')">▶ 发送 @MODE_L (切循迹)</button>
-        <button class="btn sm primary" onclick="firePacket('down','@DIST_25','滑条 60ms 防抖后下发跟随距离')">▶ 发送 @DIST_25 (调距离)</button>
-        <button class="btn sm" style="border-color:var(--green);color:var(--green)" onclick="firePacket('up','@S,0,25,6,500,500,500,500','STM32 每 200ms 通过 DWT 上报状态帧')">◀ 回传 @S,0,25,6,... (遥测)</button>
-      </div>
-      <div id="pktStatus" class="callout" style="margin-top:0;margin-bottom:12px;">点击上方按钮发射数据包，或直接点击下方任意节点看源码解析。</div>
-
-      <div class="pipe" id="pipeNodes">
-        <div class="pnode sel" data-node="web"><div class="pt">🌐 index.html</div><div class="ps">Set组合键 + 60ms防抖</div></div>
-        <div class="parrow">⇄</div>
-        <div class="pnode" data-node="server"><div class="pt">🐍 server.py</div><div class="ps">aiohttp + 串口线程 + 锁</div></div>
-        <div class="parrow">⇄</div>
-        <div class="pnode" data-node="comm"><div class="pt">📡 comm.c</div><div class="ps">RXNE中断 + 关中断拷贝</div></div>
-        <div class="parrow">⇄</div>
-        <div class="pnode" data-node="main"><div class="pt">🧠 main.c</div><div class="ps">三模式状态机 + DWT</div></div>
-      </div>
-
-      <div class="grid2" style="margin-top:14px;">
-        <div>
-          <h3 id="nodeTitle" style="font-size:14px;margin-bottom:6px;color:var(--cyan)"></h3>
-          <div id="nodeExplain" class="desc" style="color:var(--text);font-size:13px;"></div>
-          <div id="nodeAsk" class="callout amber"></div>
-        </div>
-        <div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">对应核心源码片段</div>
-          <div id="nodeCode" class="codebox" style="margin-top:0;max-height:260px;overflow-y:auto;"></div>
-        </div>
-      </div>
+    <div id="dropzone" class="dropzone">
+      把 <code>User/</code> 里的 <code>.c / .h / .py</code> 文件拖到这里<br/><br/>
+      <label class="btn accent" for="fPick">选择文件</label>
+      <input id="fPick" type="file" multiple accept=".c,.h,.py,.html" style="display:none"/>
+      <label class="btn" for="dPick" style="margin-left:6px">选择整个文件夹</label>
+      <input id="dPick" type="file" webkitdirectory multiple style="display:none"/>
     </div>
-  </section>
+    <div id="importMsg" style="font-size:12.5px;color:var(--green);min-height:20px;"></div>
 
-  <!-- ==================== TAB 5: QUIZ ==================== -->
-  <section id="view-quiz" class="view">
-    <div class="grid2">
-      <div class="panel">
-        <h2>模拟答辩老师抽查 <span class="tag" id="quizProgressTag">1 / 10</span></h2>
-        <div class="progress-bar"><div id="quizBar" class="progress-fill" style="width:10%"></div></div>
-        <div id="quizMeta" class="chip" style="display:inline-block;margin-bottom:10px;">motor.c</div>
-        <div id="quizQ" style="font-size:15.5px;font-weight:700;margin-bottom:12px;"></div>
-        <div id="quizOpts"></div>
-        <div id="quizFeedback" style="display:none;margin-top:12px;"></div>
-        <div style="display:flex;justify-content:space-between;margin-top:14px;">
-          <button class="btn sm" onclick="prevQuiz()">← 上一题</button>
-          <span id="quizScore" style="font-size:13px;color:var(--muted);align-self:center;">得分：0 / 0</span>
-          <button class="btn sm primary" onclick="nextQuiz()">下一题 →</button>
-        </div>
+    <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:14px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;">可选：用 DeepSeek AI 为你的源码定制抽查题</div>
+      <div style="display:flex;gap:8px;">
+        <input id="dsKey" type="password" class="inp" placeholder="输入 DeepSeek API Key (sk-...)" />
+        <button class="btn accent" style="white-space:nowrap" onclick="genAiQuiz()">AI 出题</button>
       </div>
-
-      <div class="panel">
-        <h2>✨ 个性化 AI 深度出题（可选） <span class="tag">deepseek-flash</span></h2>
-        <p class="desc">如果你或同学导入了自己的源码，想让 AI 逐行针对<strong>你自己的代码</strong>生成全新的答辩抽查题和 30 秒口述话术，可以填入 DeepSeek API Key（仅存在当前浏览器内存，不保存不上传第三方）。</p>
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <input id="dsKey" type="password" class="text-in" placeholder="输入 sk-... (DeepSeek API Key)" style="flex:1" />
-          <button id="btnAiQuiz" class="btn primary sm" onclick="generateAiQuiz()">✨ 生成专属题库</button>
-        </div>
-        <div id="aiStatus" class="desc">当前题库：已就绪（支持离线直接刷题）。</div>
-
-        <div class="callout green" style="margin-top:14px;">
-          <strong>💡 答辩现场 3 步满分回答模板：</strong><br/>
-          1. <strong>先给结论</strong>（1 句话点明原理/结果）；<br/>
-          2. <strong>报出代码细节</strong>（外设名、引脚或关键变量名）；<br/>
-          3. <strong>补一句工程原因</strong>（为什么这样写、防止了什么坑）。
-        </div>
-      </div>
+      <div id="aiMsg" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
     </div>
-  </section>
+  </div>
 </div>
 
 <script>
-// ===================== DEFAULT PROJECT DATA =====================
-const DEFAULT_DATA = {
-  name: "默认整合工程 (STM32F103C8T6)",
-  isCustom: false,
-  motor: {
-    timers: "TIM2 (PA0~3) + TIM4 (PB6~9)",
-    psc: 71, arr: 1000, freqKhz: 1.0,
-    pins: ["PA0/PA1 (TIM2 CH1/2)", "PA2/PA3 (TIM2 CH3/4)", "PB6/PB7 (TIM4 CH1/2)", "PB8/PB9 (TIM4 CH3/4)"]
-  },
-  ultra: { trig: "PB15", echo: "PC15", timer: "TIM3", exti: true, deadzone: 6 },
-  line: { pins: ["PB0", "PB1", "PB4", "PB5"], kp: 120, kd: 90, ki: 6 },
-  comm: { usart: "USART1", baud: 9600, cmds: ["@MODE_R", "@MODE_F", "@MODE_L", "@CAR_F", "@CAR_FL", "@DIST_", "@SPD_"] },
-  rawCodeSummary: "",
-  nodes: {
-    web: {
-      title: "🌐 网页前端 (index.html)",
-      explain: "用 Set 实时记录按下的所有键，屏蔽系统长按连发；优先判断组合键（W+A→@CAR_FL）并用 lastMove 去重；距离和速度滑条加了 60ms 防抖，防止把 9600 波特率串口塞爆。",
-      ask: "老师常问：为什么拖动滑条要写 setTimeout(..., 60)？\n答：防抖（Debounce），避免 1 秒发几十条指令把 9600 波特率串口打满。",
-      code: `// 组合键 + 状态去重\nconst pressed = new Set();\nlet lastMove = null;\nfunction applyMove(){\n  const w=pressed.has('w'), a=pressed.has('a');\n  let cmd = (w&&a) ? '@CAR_FL' : (w ? '@CAR_F' : '@CAR_S');\n  if(cmd !== lastMove){ lastMove = cmd; send(cmd); }\n}\n// 60ms 滑条防抖\ndistEl.addEventListener('input', ()=>{\n  clearTimeout(distTimer);\n  distTimer = setTimeout(()=> send('@DIST_'+distEl.value), 60);\n});`
-    },
-    server: {
-      title: "🐍 Python 桥接后端 (server.py)",
-      explain: "aiohttp 跑异步单线程事件循环，pyserial 的 read(64) 是阻塞 I/O，所以单开后台线程 serial_thread 读串口，用 buf 按 '\\n' 拆包防粘包，再通过 asyncio.run_coroutine_threadsafe 投递到异步队列；写串口加 ser_lock 互斥锁。",
-      ask: "老师常问：为什么同时用 asyncio 和 threading？ser_lock 有什么用？\n答：防止阻塞读串口卡死 WebSocket 事件循环；ser_lock 防止并发写串口导致指令字节交错乱码。",
-      code: `def serial_thread(loop):\n    buf = ""\n    while True:\n        data = ser.read(64) # 阻塞读\n        buf += data.decode("utf-8", "ignore")\n        while "\\n" in buf: # 拆帧防粘包\n            line, buf = buf.split("\\n", 1)\n            if line.startswith("@S,"):\n                asyncio.run_coroutine_threadsafe(\n                    status_q.put(json.dumps(obj)), loop)`
-    },
-    comm: {
-      title: "📡 STM32 串口中断 (comm.c)",
-      explain: "USART1 (PA9/PA10, 9600) 开启 RXNE 接收非空中断，逐字节存 g_buf，遇到 \\r 或 \\n 置 volatile g_frameReady = 1。主循环调用 Comm_GetFrame() 时先关中断 __disable_irq() 拷贝再开中断，防止临界区竞态。",
-      ask: "老师常问：g_frameReady 的 volatile 能删吗？为什么拷贝要关中断？\n答：不能删，中断写主循环读，不加 volatile 会被编译器优化进寄存器；关中断是为了防止拷贝一半时新中断把缓冲区写花。",
-      code: `static volatile uint8_t g_frameReady = 0;\nvoid USART1_IRQHandler(void){\n    if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET){\n        char ch = (char)USART_ReceiveData(USART1);\n        if (ch=='\\r' || ch=='\\n'){\n            if (g_len>0){ g_buf[g_len]='\\0'; g_frameReady=1; }\n        } else if (g_len < RX_BUF_SIZE-1) g_buf[g_len++] = ch;\n    }\n}\nuint8_t Comm_GetFrame(char *out, uint8_t maxlen){\n    if (!g_frameReady) return 0;\n    __disable_irq(); /* 安全拷出并清标志 */ __enable_irq();\n    return 1;\n}`
-    },
-    main: {
-      title: "🧠 主循环与三模式调度 (main.c)",
-      explain: "用内核 DWT->CYCCNT 做 millis()（避免与 Delay_ms 重置 SysTick 冲突），每 200ms 非阻塞上报 @S 状态帧。切模式先 Car_Stop() 防残余 PWM 失控；跟随模式带 ±6cm 死区防抽搐；运动指令仅在遥控模式生效。",
-      ask: "老师常问：为什么不用 SysTick 做 millis()？切模式为什么要先 Car_Stop()？\n答：Delay_ms 会关闭重置 SysTick，用 DWT 不冲突；切模式先停车防止上一模式的残留 PWM 带入新模式。",
-      code: `while (1) {\n    if (Comm_GetFrame(frame, sizeof(frame))) handle_cmd(frame);\n    if (g_mode == MODE_FOLLOW) {\n        g_dist = Ultrasonic_MeasureCm();\n        if (g_dist == 0) Car_Stop();\n        else if ((int)g_dist > (int)g_follow + 6) Car_Forward(450);\n        else if ((int)g_dist < (int)g_follow - 6) Car_Backward(450);\n        else Car_Stop();\n    } else if (g_mode == MODE_LINE) Line_Follow(400);\n    if ((uint32_t)(millis() - lastStat) >= 200) {\n        lastStat = millis(); send_status();\n    }\n    Delay_ms(10);\n}`
-    }
-  },
-  quizzes: [
-    {
-      file: "motor.c",
-      question: "TIM2/TIM4 配置了 Prescaler=71、Period=1000（主频 72MHz），PWM 输出频率是多少？",
-      options: ["A. 100Hz", "B. 1kHz", "C. 10kHz", "D. 72kHz"],
-      answer: 1,
-      explain: "72MHz / (71+1) = 1MHz，再除以 Period=1000 得到 1kHz，占空比分辨率为 0~1000。",
-      speech: "STM32 主频 72MHz，预分频填 71 即 72 分频，计数频率是 1MHz；自动重装载值 ARR 设为 1000，所以 PWM 频率是 1kHz，占空比调节范围 0 到 1000。"
-    },
-    {
-      file: "motor.c",
-      question: "麦轮小车执行“向左平移 (@CAR_L)”时，4 个轮子（1左后 2右后 3右前 4左前）转向如何？",
-      options: ["A. 四轮全正转", "B. 左侧(1,4)反转，右侧(2,3)正转", "C. 对角轮(1,3)正转，对角轮(2,4)反转", "D. 前轮(3,4)正转，后轮(1,2)反转"],
-      answer: 2,
-      explain: "由 Car_Move(-s, 0, 0) 得 M1=+s, M2=-s, M3=+s, M4=-s，对角轮反向抵消前后力、合成向左横向推力。",
-      speech: "根据麦轮逆运动学 Car_Move(vx, vy, omega)，左移给负的 vx，算出来是 1、3 号对角轮正转，2、4 号对角轮反转，利用麦轮 45 度滚子合成横向推力实现平移。"
-    },
-    {
-      file: "ultrasonic.c",
-      question: "超声波模块为什么把 TIM3 配成 Prescaler=143、ARR=0xFFFF？",
-      options: ["A. 为了每 10us 触发一次溢出中断", "B. 2us 计 1 次、满量程 131ms > 66ms，全程不需要溢出中断", "C. 只能这样配置才能输出 PWM", "D. 为了降低串口波特率"],
-      answer: 1,
-      explain: "72MHz/144=500kHz 即 2us/计数，65535×2us≈131ms，超过 HC-SR04 最大 66ms 回波时间，上升沿清零、下降沿读值即可。",
-      speech: "我把 TIM3 配成 2 微秒计一次，满量程 131 毫秒，大于超声波超量程的 66 毫秒回波，所以配合 PC15 的 EXTI 双边沿中断，上升沿清 CNT、下降沿直接读 CNT，全程零溢出中断，既精准又不卡 CPU。"
-    },
-    {
-      file: "ultrasonic.c",
-      question: "测距公式 g_cm = (c * 2 * 17) / 1000 中，乘以 2 和 17/1000 分别代表什么？",
-      options: ["A. 2 表示 2us/计数，17/1000 是声速 340m/s 往返除以 2 换算成 cm/us", "B. 2 表示两倍距离，17 是传感器编号", "C. 2 是放大系数，17 是温度补偿", "D. 只是经验拟合常数"],
-      answer: 0,
-      explain: "声速 340m/s = 0.034cm/us，往返除以 2 得 0.017cm/us = 17/1000；c*2 是高电平微秒数，全程整数运算避免浮点开销。",
-      speech: "TIM3 每计一次是 2 微秒，所以 c 乘 2 是回波微秒数；声速 340 米每秒折合 0.034 厘米每微秒，往返除以 2 就是 0.017 即千分之十七，用整数运算可以避免单片机浮点开销。"
-    },
-    {
-      file: "line.c",
-      question: "红外循迹遇到 90° 直角横线（4 路全黑 cnt==4）时，代码是怎么处理的？",
-      options: ["A. 立即永久停车", "B. 保持原速直冲过去", "C. 清空积分 iSum，调用 Car_Move(0, 0, spin) 零半径原地旋转找线", "D. 自动切换到遥控模式"],
-      answer: 2,
-      explain: "利用麦轮原地旋转优势，朝上次偏离方向 lastErr 零半径旋转，避免画大弧冲出赛道。",
-      speech: "检测到四路全黑压到直角横线或连续五次全白丢线时，我会清空积分项，直接调用 Car_Move(0, 0, spin) 朝上次偏离方向做零半径原地旋转，直到重新抓到黑线再恢复 PID。"
-    },
-    {
-      file: "comm.c",
-      question: "串口接收标志 g_frameReady 为什么要加 volatile，且在 Comm_GetFrame 里要关中断拷贝？",
-      options: ["A. 为了节省 Flash 空间", "B. volatile 防编译器优化寄存器缓存；关中断做临界区保护防竞态写花缓冲区", "C. 不加 volatile 编译不过", "D. 关中断是为了提高波特率"],
-      answer: 1,
-      explain: "中断写、主循环读必须用 volatile；拷贝 g_buf 和清标志是临界区，关中断防止新字节中断打断导致串包。",
-      speech: "g_frameReady 在串口中断里改写、主循环里读取，加 volatile 是防止编译器把它优化进寄存器导致读不到更新；拷贝缓冲区时短暂关中断是做临界区保护，防止拷到一半来新字节把数据写花。"
-    },
-    {
-      file: "main.c",
-      question: "为什么 main.c 用内核 DWT->CYCCNT 做 millis() 计时，而不用 SysTick？",
-      options: ["A. STM32F103 没有 SysTick", "B. 因为 Delay_ms() 每次都会重装并关闭 SysTick，用 DWT 互不干扰", "C. DWT 只能按秒计时", "D. SysTick 精度不够 1ms"],
-      answer: 1,
-      explain: "Delay_ms() 直接操作 SysTick->CTRL 并在结束后清零关闭，所以全局 200ms 定时上报改用不受影响的 DWT 周期计数器。",
-      speech: "因为项目里的 Delay_ms 函数每次延时都会重装并关闭 SysTick，如果再用 SysTick 做全局时间戳会冲突，所以我启用了 Cortex-M3 内核自带的 DWT 周期计数器来做 millis()，实现每 200ms 非阻塞上报状态。"
-    },
-    {
-      file: "main.c",
-      question: "超声波跟随模式里，为什么用 g_follow + 6 和 g_follow - 6 判断前进和后退？",
-      options: ["A. 硬件误差固定为 6cm", "B. 设置 ±6cm 死区（滞回区间），防止测距轻微抖动导致小车来回抽搐", "C. 为了让小车跑得更快", "D. 串口只能传 6 的倍数"],
-      answer: 1,
-      explain: "超声波测距有 1~2cm 正常抖动，没有死区小车会在目标点附近频繁正反转抽搐。",
-      speech: "这是 ±6 厘米的死区控制。超声波测距本身会有 1 到 2 厘米波动，如果不加死区，小车停在目标距离附近会不停地前进后退抽搐，加上死区后在目标范围内直接停车，运行非常平稳。"
-    },
-    {
-      file: "server.py",
-      question: "Python 上位机后端为什么既用了 asyncio 又开了 threading 线程？",
-      options: ["A. Python 不支持单线程", "B. aiohttp 是异步事件循环，pyserial 读串口是阻塞 I/O，分线程读再安全投递到异步队列避免卡死网页", "C. 为了多占点 CPU", "D. WebSocket 必须开多线程"],
-      answer: 1,
-      explain: "阻塞式 ser.read(64) 若放在 asyncio 协程里会阻塞所有 HTTP/WS 请求，所以用 daemon 线程读串口并用 run_coroutine_threadsafe 桥接。",
-      speech: "aiohttp 是单线程异步事件循环，而 pyserial 的串口读取是阻塞 I/O，直接放进协程会卡死整个网页服务，所以我单开一个后台线程读串口并按换行符拆包，再用 run_coroutine_threadsafe 线程安全地投递给 WebSocket 推送。"
-    },
-    {
-      file: "index.html",
-      question: "网页遥控台拖动距离/速度滑条时，为什么要用 clearTimeout + setTimeout(..., 60)？",
-      options: ["A. 故意增加延迟", "B. 做 60ms 防抖（Debounce），防止拖动时一秒发几十条指令把 9600 串口塞爆", "C. 浏览器强制要求", "D. 为了等动画播完"],
-      answer: 1,
-      explain: "滑条 input 事件触发极频繁，60ms 防抖确保手停顿或低频发送，保护低速串口和单片机缓冲。",
-      speech: "这是前端的 60 毫秒防抖处理。因为拖动滑条时 input 事件每秒会触发几十次，9600 波特率串口吃不消，加了防抖后只发最新值，既跟手又不会把串口塞爆。"
-    }
-  ]
-};
+const CFG = { psc: 71, arr: 1000, freq: 1.0, timers: "TIM2/TIM4", kp: 120, kd: 90, ki: 6, rawSource: "" };
 
-let PROJ = structuredClone(DEFAULT_DATA);
-
-// ===================== TAB SWITCH =====================
-document.querySelectorAll('.tab').forEach(t => {
-  t.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
-    document.getElementById('view-' + t.dataset.tab).classList.add('active');
+let activeScene = "drive";
+document.querySelectorAll(".ptab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".ptab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+    btn.classList.add("active");
+    activeScene = btn.dataset.scene;
+    document.getElementById("scene-" + activeScene).classList.add("active");
+    resizeCanvases();
   });
 });
 
-// ===================== TAB 1: MOTOR =====================
-const slVy = document.getElementById('slVy');
-const slVx = document.getElementById('slVx');
-const slOm = document.getElementById('slOm');
+function resizeCanvases() {
+  ["cvDrive", "cvRadar", "cvTrack"].forEach(id => {
+    const cv = document.getElementById(id);
+    const rect = cv.getBoundingClientRect();
+    if (rect.width > 0) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(rect.width * dpr);
+      cv.height = Math.round(rect.height * dpr);
+      cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  });
+}
+window.addEventListener("resize", resizeCanvases);
 
-function setVec(vx, vy, om) {
-  slVx.value = vx; slVy.value = vy; slOm.value = om;
-  updateMotor();
+// Clean Figma/Apple dot-grid background
+function drawDotGrid(ctx, w, h) {
+  ctx.fillStyle = "#f7f7f5";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#d6d6d1";
+  for (let x = 20; x < w; x += 28) {
+    for (let y = 20; y < h; y += 28) {
+      ctx.fillRect(x, y, 1.5, 1.5);
+    }
+  }
 }
 
-function updateMotor() {
-  const vy = +slVy.value, vx = +slVx.value, om = +slOm.value;
-  document.getElementById('valVy').textContent = (vy > 0 ? '+' : '') + vy;
-  document.getElementById('valVx').textContent = (vx > 0 ? '+' : '') + vx;
-  document.getElementById('valOm').textContent = (om > 0 ? '+' : '') + om;
+// Clean minimalist light-mode Mecanum car
+function drawMecanumCar(ctx, x, y, ang, wVals, scale = 1, irBits = null) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+  ctx.scale(scale, scale);
 
-  const maxP = PROJ.motor.arr || 1000;
+  // Crisp subtle elevation shadow
+  ctx.shadowColor = "rgba(17,24,39,0.12)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#1f2937";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-28, -42, 56, 84, 12);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowColor = "transparent";
+
+  // Direction indicator on nose
+  ctx.fillStyle = "#111827";
+  ctx.beginPath();
+  ctx.moveTo(0, -33); ctx.lineTo(-8, -22); ctx.lineTo(8, -22); ctx.closePath();
+  ctx.fill();
+
+  // 4 Wheels: [M1 左后, M2 右后, M3 右前, M4 左前]
+  const pos = [[-35, 22], [35, 22], [35, -22], [-35, -22]];
+  const t = performance.now() * 0.015;
+  pos.forEach(([wx, wy], i) => {
+    const v = wVals[i] || 0;
+    const col = v === 0 ? "#9ca3af" : (v > 0 ? "#16a34a" : "#dc2626");
+    ctx.fillStyle = v === 0 ? "#f3f4f6" : (v > 0 ? "#dcfce7" : "#fee2e2");
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(wx - 7, wy - 14, 14, 28, 4);
+    ctx.fill(); ctx.stroke();
+
+    if (v !== 0) {
+      const phase = ((t * (v / 400)) % 8 + 8) % 8;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.6;
+      for (let ry = -10 + phase; ry <= 10; ry += 8) {
+        ctx.beginPath();
+        ctx.moveTo(wx - 4, wy + ry - 2);
+        ctx.lineTo(wx + 4, wy + ry + 2);
+        ctx.stroke();
+      }
+    }
+  });
+
+  // Optional 4 IR LEDs on nose
+  if (irBits !== null) {
+    [-18, -6, 6, 18].forEach((ix, i) => {
+      const on = !!(irBits & (1 << i));
+      ctx.beginPath();
+      ctx.arc(ix, -45, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = on ? "#dc2626" : "#d1d5db";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.2;
+      ctx.fill(); ctx.stroke();
+    });
+  }
+  ctx.restore();
+}
+
+// ===================== SCENE 1: DRIVE =====================
+const keys = new Set();
+let btnVec = null;
+const car = { x: 320, y: 250, ang: 0, trail: [] };
+function holdVec(vx, vy, om) { btnVec = { vx, vy, om }; }
+function releaseVec() { btnVec = null; }
+window.addEventListener("keydown", e => {
+  if (activeScene !== "drive" || document.getElementById("modalBg").classList.contains("open")) return;
+  const k = e.key.toLowerCase();
+  if ("wasdzx".includes(k)) keys.add(k);
+});
+window.addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
+
+function getDriveInput() {
+  const spd = +document.getElementById("slSpd").value;
+  document.getElementById("spdTxt").textContent = spd;
+  if (btnVec) {
+    const s = spd / 600;
+    return { vx: Math.round(btnVec.vx * s), vy: Math.round(btnVec.vy * s), om: Math.round(btnVec.om * s), cmd: "按钮遥控" };
+  }
+  const w = keys.has("w"), s = keys.has("s"), a = keys.has("a"), d = keys.has("d"), z = keys.has("z"), x = keys.has("x");
+  const arc = Math.round(spd * 0.75);
+  if (w && a) return { vx: 0, vy: spd, om: arc, cmd: "@CAR_FL" };
+  if (w && d) return { vx: 0, vy: spd, om: -arc, cmd: "@CAR_FR" };
+  if (s && a) return { vx: 0, vy: -spd, om: arc, cmd: "@CAR_BL" };
+  if (s && d) return { vx: 0, vy: -spd, om: -arc, cmd: "@CAR_BR" };
+  if (w) return { vx: 0, vy: spd, om: 0, cmd: "@CAR_F" };
+  if (s) return { vx: 0, vy: -spd, om: 0, cmd: "@CAR_B" };
+  if (a) return { vx: 0, vy: 0, om: spd, cmd: "@CAR_TL" };
+  if (d) return { vx: 0, vy: 0, om: -spd, cmd: "@CAR_TR" };
+  if (z) return { vx: -spd, vy: 0, om: 0, cmd: "@CAR_L" };
+  if (x) return { vx: spd, vy: 0, om: 0, cmd: "@CAR_R" };
+  return { vx: 0, vy: 0, om: 0, cmd: "@CAR_S" };
+}
+
+function tickDrive() {
+  const cv = document.getElementById("cvDrive");
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  const ctx = cv.getContext("2d");
+  drawDotGrid(ctx, w, h);
+
+  const { vx, vy, om, cmd } = getDriveInput();
+  document.getElementById("hudCmd").textContent = cmd;
+  const maxP = CFG.arr || 1000;
   const clamp = v => Math.max(-maxP, Math.min(maxP, v));
-  const raw = [vy - vx - om, vy + vx + om, vy - vx + om, vy + vx - om];
-  const vals = raw.map(clamp);
-  const names = ["M1 左后", "M2 右后", "M3 右前", "M4 左前"];
+  const m = [clamp(vy - vx - om), clamp(vy + vx + om), clamp(vy - vx + om), clamp(vy + vx - om)];
 
-  // Bars
-  const wrap = document.getElementById('motorBars');
-  wrap.innerHTML = vals.map((v, i) => {
-    const pct = Math.min(50, Math.abs(v) / maxP * 50);
-    const color = v >= 0 ? 'var(--green)' : 'var(--red)';
-    const style = v >= 0 ? `bottom:50%;height:${pct}%;background:${color}` : `top:50%;height:${pct}%;background:${color}`;
-    return `<div class="m-card">
-      <div class="m-name">${names[i]}</div>
-      <div class="m-track"><div class="m-mid"></div><div class="m-fill" style="${style}"></div></div>
-      <div class="m-val" style="color:${color}">${v > 0 ? '+' : ''}${v}</div>
-      <div class="m-pin">${PROJ.motor.pins[i] || ''}</div>
-    </div>`;
-  }).join('');
-
-  // SVG wheels
-  const wheelCoords = [
-    { id: 1, x: 72, y: 154 },
-    { id: 2, x: 248, y: 154 },
-    { id: 3, x: 248, y: 74 },
-    { id: 4, x: 72, y: 74 }
-  ];
-  vals.forEach((v, idx) => {
-    const wc = wheelCoords[idx];
-    const rect = document.getElementById('w' + wc.id);
-    const arrow = document.getElementById('wa' + wc.id);
-    if (v === 0) {
-      rect.setAttribute('stroke', '#475569');
-      arrow.setAttribute('visibility', 'hidden');
-    } else {
-      const fwd = v > 0;
-      const len = Math.max(10, Math.abs(v) / maxP * 22);
-      rect.setAttribute('stroke', fwd ? '#34d399' : '#f87171');
-      arrow.setAttribute('visibility', 'visible');
-      arrow.setAttribute('stroke', fwd ? '#34d399' : '#f87171');
-      arrow.setAttribute('marker-end', fwd ? 'url(#arrG)' : 'url(#arrR)');
-      arrow.setAttribute('y1', fwd ? wc.y + len : wc.y - len);
-      arrow.setAttribute('y2', fwd ? wc.y - len : wc.y + len);
-    }
+  ["dM1","dM2","dM3","dM4"].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.textContent = (m[i] > 0 ? "+" : "") + m[i];
+    el.style.color = m[i] === 0 ? "var(--muted)" : (m[i] > 0 ? "var(--green)" : "var(--red)");
   });
 
-  // Resultant vector
-  const vl = document.getElementById('vecLine');
-  const vt = document.getElementById('vecLabel');
-  if (vx === 0 && vy === 0 && om === 0) {
-    vl.setAttribute('visibility', 'hidden'); vt.textContent = '停止';
-  } else if (vx === 0 && vy === 0) {
-    vl.setAttribute('visibility', 'hidden'); vt.textContent = om > 0 ? '↺ 原地左转' : '↻ 原地右转';
-  } else {
-    vl.setAttribute('visibility', 'visible');
-    const mag = Math.hypot(vx, vy);
-    const dx = (vx / mag) * 42, dy = -(vy / mag) * 42;
-    vl.setAttribute('x2', 160 + dx); vl.setAttribute('y2', 115 + dy);
-    let txt = '';
-    if (vy > 0) txt += '前'; else if (vy < 0) txt += '后';
-    if (vx < 0) txt += '左移'; else if (vx > 0) txt += '右移';
-    if (om > 0) txt += '+左弧'; else if (om < 0) txt += '+右弧';
-    vt.textContent = txt || '运动';
+  car.ang -= om * 0.000065;
+  car.x += (Math.sin(car.ang) * vy + Math.cos(car.ang) * vx) * 0.0052;
+  car.y += (-Math.cos(car.ang) * vy + Math.sin(car.ang) * vx) * 0.0052;
+  if (car.x < 40) car.x = w - 40; if (car.x > w - 40) car.x = 40;
+  if (car.y < 40) car.y = h - 40; if (car.y > h - 40) car.y = 40;
+
+  if (vx || vy || om) {
+    car.trail.push({ x: car.x, y: car.y });
+    if (car.trail.length > 48) car.trail.shift();
   }
-
-  document.getElementById('pwmFreqTag').textContent = `${PROJ.motor.freqKhz} kHz (${PROJ.motor.timers})`;
-  document.getElementById('motorFormulaBox').textContent =
-`// Car_Move(vx=${vx}, vy=${vy}, omega=${om})  满量程 ±${maxP}
-Motor_Set(1, vy - vx - omega) = ${vy} - (${vx}) - (${om}) = ${vals[0]}   // 左后
-Motor_Set(2, vy + vx + omega) = ${vy} + (${vx}) + (${om}) = ${vals[1]}   // 右后
-Motor_Set(3, vy - vx + omega) = ${vy} - (${vx}) + (${om}) = ${vals[2]}   // 右前
-Motor_Set(4, vy + vx - omega) = ${vy} + (${vx}) - (${om}) = ${vals[3]}   // 左前`;
+  for (let i = 1; i < car.trail.length; i++) {
+    const p0 = car.trail[i - 1], p1 = car.trail[i];
+    if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 80) continue;
+    ctx.strokeStyle = `rgba(0,113,227,${(i / car.trail.length) * 0.35})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  }
+  drawMecanumCar(ctx, car.x, car.y, car.ang, m, 1.12);
 }
-[slVy, slVx, slOm].forEach(el => el.addEventListener('input', updateMotor));
 
-// ===================== TAB 2: ULTRASONIC =====================
-const slDist = document.getElementById('slDist');
-const slFollow = document.getElementById('slFollow');
-let simNoEcho = false;
-document.getElementById('btnNoEcho').addEventListener('click', (e) => {
-  simNoEcho = !simNoEcho;
-  e.target.classList.toggle('active', simNoEcho);
-  updateUltra();
+// ===================== SCENE 2: RADAR =====================
+let obsX = 430, rCarX = 160, draggingObs = false, noEcho = false;
+function toggleNoEcho() {
+  noEcho = !noEcho;
+  document.getElementById("btnLostEcho").classList.toggle("active", noEcho);
+}
+const cvRadar = document.getElementById("cvRadar");
+cvRadar.addEventListener("pointerdown", e => {
+  const r = cvRadar.getBoundingClientRect();
+  if (Math.abs((e.clientX - r.left) - obsX) < 55) draggingObs = true;
 });
+window.addEventListener("pointermove", e => {
+  if (!draggingObs) return;
+  const r = cvRadar.getBoundingClientRect();
+  obsX = Math.max(rCarX + 85, Math.min(r.width - 45, e.clientX - r.left));
+});
+window.addEventListener("pointerup", () => draggingObs = false);
 
-function updateUltra() {
-  const dist = +slDist.value;
-  const follow = +slFollow.value;
-  const dz = PROJ.ultra.deadzone || 6;
-  document.getElementById('valDist').textContent = simNoEcho ? '无回波' : dist + ' cm';
-  document.getElementById('valFollow').textContent = follow + ' cm';
-  document.getElementById('uPinTag').textContent = `${PROJ.ultra.trig} / ${PROJ.ultra.echo} (${PROJ.ultra.timer})`;
+function tickRadar() {
+  const w = cvRadar.clientWidth, h = cvRadar.clientHeight;
+  if (!w) return;
+  const ctx = cvRadar.getContext("2d");
+  drawDotGrid(ctx, w, h);
 
-  const valid = !simNoEcho && dist <= 400;
-  const us = simNoEcho ? 70000 : Math.round(dist * 1000 / 17);
-  const cnt = Math.round(us / 2);
-  const outCm = valid ? Math.floor(cnt * 2 * 17 / 1000) : 0;
+  const cy = h * 0.54;
+  const follow = +document.getElementById("slFollow").value;
+  document.getElementById("rFollowTxt").textContent = follow + " cm";
 
-  document.getElementById('uCnt').textContent = simNoEcho ? 'TIMEOUT' : cnt;
-  document.getElementById('uUs').textContent = simNoEcho ? '>70000' : us;
-  document.getElementById('uOut').textContent = outCm === 0 ? '0 (无效)' : outCm + ' cm';
+  const pxPerCm = 5.5;
+  const noseX = rCarX + 52;
+  const rawCm = Math.max(5, Math.round((obsX - noseX) / pxPerCm));
+  const cm = noEcho ? 0 : rawCm;
+  const cnt = noEcho ? 0 : Math.round(cm * 1000 / 34);
 
-  // Wave
-  const wPx = simNoEcho ? 340 : Math.max(16, Math.min(320, dist * 0.8));
-  const x1 = 76, x2 = x1 + wPx;
-  document.getElementById('echoWave').setAttribute('points',
-    simNoEcho ? `12,118 448,118` : `12,118 ${x1},118 ${x1},90 ${x2},90 ${x2},118 448,118`);
-  document.getElementById('riseTxt').setAttribute('visibility', simNoEcho ? 'hidden' : 'visible');
-  document.getElementById('fallTxt').setAttribute('visibility', simNoEcho ? 'hidden' : 'visible');
-  document.getElementById('fallTxt').setAttribute('x', Math.min(395, x2));
+  let wv = [0,0,0,0], stateTxt = "死区停车", stateCol = "#16a34a";
+  if (cm === 0) { stateTxt = "无回波 · 安全停车"; stateCol = "#dc2626"; }
+  else if (cm > follow + 6) { rCarX = Math.min(obsX - 95, rCarX + 1.4); wv = [450,450,450,450]; stateTxt = "太远 → 自动前进"; stateCol = "#0071e3"; }
+  else if (cm < follow - 6) { rCarX = Math.max(70, rCarX - 1.4); wv = [-450,-450,-450,-450]; stateTxt = "太近 → 自动后退"; stateCol = "#d97706"; }
 
-  // Deadzone bar (scale 0..80cm)
-  const scale = 80;
-  const low = Math.max(0, follow - dz), high = Math.min(scale, follow + dz);
-  const pLow = low / scale * 100, pHigh = high / scale * 100;
-  const dzBack = document.getElementById('dzBack');
-  const dzStop = document.getElementById('dzStop');
-  const dzFwd = document.getElementById('dzFwd');
-  dzBack.style.left = '0%'; dzBack.style.width = pLow + '%';
-  dzStop.style.left = pLow + '%'; dzStop.style.width = (pHigh - pLow) + '%';
-  dzFwd.style.left = pHigh + '%'; dzFwd.style.width = (100 - pHigh) + '%';
-  document.getElementById('dzMarker').style.left = (Math.min(scale, outCm) / scale * 100) + '%';
+  document.getElementById("rDist").textContent = cm === 0 ? "0 (超时)" : cm + " cm";
+  document.getElementById("rCnt").textContent = noEcho ? "TIMEOUT" : cnt;
+  document.getElementById("rState").textContent = stateTxt;
+  document.getElementById("rState").style.color = stateCol;
 
-  let actHtml = '';
-  if (outCm === 0) {
-    actHtml = `<strong>🛑 当前动作：Car_Stop()（安全停车）</strong><br/>原因：${simNoEcho ? '等待超过 70ms 无回波' : '距离 > 400cm 超量程'}，返回 0 视为无效。`;
-  } else if (outCm > follow + dz) {
-    actHtml = `<strong>⬆️ 当前动作：Car_Forward(450)（前进靠近）</strong><br/>当前 ${outCm}cm &gt; 目标上限 ${follow + dz}cm（${follow}+${dz}）。`;
-  } else if (outCm < follow - dz) {
-    actHtml = `<strong>⬇️ 当前动作：Car_Backward(450)（后退避让）</strong><br/>当前 ${outCm}cm &lt; 目标下限 ${follow - dz}cm（${follow}-${dz}）。`;
-  } else {
-    actHtml = `<strong>✅ 当前动作：Car_Stop()（命中 ±${dz}cm 死区）</strong><br/>当前 ${outCm}cm 落在 [${follow - dz}, ${follow + dz}]cm 舒适区内，稳稳停住不抖动！`;
+  // ±6cm comfort band
+  const dzL = noseX + (follow - 6) * pxPerCm, dzW = 12 * pxPerCm;
+  ctx.fillStyle = "rgba(22,163,74,0.09)";
+  ctx.strokeStyle = "rgba(22,163,74,0.45)";
+  ctx.setLineDash([5, 5]);
+  ctx.fillRect(dzL, cy - 75, dzW, 150);
+  ctx.strokeRect(dzL, cy - 75, dzW, 150);
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#15803d";
+  ctx.font = "600 12px -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`±6cm 死区 (${follow-6}~${follow+6}cm)`, dzL + dzW / 2, cy - 84);
+
+  // Sonic waves
+  const t = (performance.now() * 0.09) % 100;
+  for (let i = 0; i < 3; i++) {
+    const rad = ((t + i * 33) % 100) / 100 * Math.max(60, obsX - noseX);
+    const alpha = 1 - rad / Math.max(60, obsX - noseX);
+    ctx.strokeStyle = noEcho ? `rgba(220,38,38,${alpha*0.4})` : `rgba(0,113,227,${alpha*0.45})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(noseX, cy, rad, -0.35, 0.35);
+    ctx.stroke();
   }
-  document.getElementById('followActionBox').innerHTML = actHtml;
 
-  document.getElementById('ultraCodeBox').textContent =
-`// 下降沿中断里直接算厘米（整数运算）
-uint16_t c = ${simNoEcho ? '0 /* 超时未触发 */' : cnt}; // ${PROJ.ultra.timer}->CNT (2us/格)
-g_cm = (c * 2 * 17) / 1000 = ${outCm} cm;`;
-}
-[slDist, slFollow].forEach(el => el.addEventListener('input', updateUltra));
-
-// ===================== TAB 3: LINE PID =====================
-let irBits = 0b0110;
-let lastErr = 0, iSum = 0, lostCnt = 0;
-
-function renderIrButtons() {
-  const weights = [-3, -1, +1, +3];
-  const row = document.getElementById('irRow');
-  row.innerHTML = [0,1,2,3].map(i => {
-    const on = !!(irBits & (1 << i));
-    return `<div class="ir-btn ${on ? 'black' : ''}" onclick="toggleIR(${i})">
-      <div class="ir-dot"></div>
-      <div style="font-size:12.5px;font-weight:800">S${i+1} (${PROJ.line.pins[i] || 'PB'+i})</div>
-      <div style="font-size:11px;color:var(--muted);font-family:Consolas">权重 ${weights[i]>0?'+':''}${weights[i]} · ${on?'0(黑线)':'1(白底)'}</div>
-    </div>`;
-  }).join('');
+  // Draggable obstacle
+  if (!noEcho) {
+    ctx.fillStyle = "#fee2e2";
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(obsX, cy - 52, 26, 104, 8);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#b91c1c";
+    ctx.font = "600 12px -apple-system, sans-serif";
+    ctx.fillText("拖动", obsX + 13, cy + 68);
+  }
+  drawMecanumCar(ctx, rCarX, cy, Math.PI / 2, wv, 1.05);
 }
 
-function toggleIR(i) {
-  irBits ^= (1 << i);
-  if (irBits !== 0) lostCnt = 0;
-  updateLine();
+// ===================== SCENE 3: LINE TRACK =====================
+let trackRun = true;
+const tCar = { x: 160, y: 115, ang: Math.PI / 2, lastErr: 0, iSum: 0, lost: 0 };
+function toggleTrackRun() {
+  trackRun = !trackRun;
+  document.getElementById("btnRunTrack").textContent = trackRun ? "暂停巡线" : "继续巡线";
+}
+function resetTrackCar(spot) {
+  tCar.iSum = 0; tCar.lost = 0; tCar.lastErr = 0;
+  if (spot === 0) { tCar.x = 160; tCar.y = 115; tCar.ang = Math.PI / 2; }
+  else { tCar.x = 460; tCar.y = 115; tCar.ang = Math.PI / 2; }
 }
 
-function setIR(mask, forceLost = false) {
-  irBits = mask;
-  lostCnt = forceLost ? 5 : 0;
-  if (mask === 0b0110) { lastErr = 0; iSum = 0; }
-  updateLine();
+function isOnBlackLine(px, py, w, h) {
+  const L = 110, R = Math.max(480, w - 120), T = 115, B = h - 110, half = 11;
+  if (px >= L + 40 && px <= R + half && Math.abs(py - T) <= half) return true;
+  if (py >= T - half && py <= B - 40 && Math.abs(px - R) <= half) return true;
+  if (px >= L + 40 && px <= R - 40 && Math.abs(py - B) <= half) return true;
+  if (py >= T + 40 && py <= B - 40 && Math.abs(px - L) <= half) return true;
+  const arcs = [[L+40, T+40], [L+40, B-40], [R-40, B-40]];
+  for (const [cx, cy] of arcs) {
+    const d = Math.hypot(px - cx, py - cy);
+    if (Math.abs(d - 40) <= half) {
+      if (cx === L+40 && cy === T+40 && px <= cx && py <= cy) return true;
+      if (cx === L+40 && cy === B-40 && px <= cx && py >= cy) return true;
+      if (cx === R-40 && cy === B-40 && px >= cx && py >= cy) return true;
+    }
+  }
+  return false;
 }
 
-function updateLine() {
-  renderIrButtons();
-  const kp = +document.getElementById('slKp').value;
-  const kd = +document.getElementById('slKd').value;
-  const ki = +document.getElementById('slKi').value;
-  document.getElementById('valKp').textContent = kp;
-  document.getElementById('valKd').textContent = kd;
-  document.getElementById('valKi').textContent = ki;
-  document.getElementById('lPinTag').textContent = PROJ.line.pins.join(',');
+function tickTrack() {
+  const cv = document.getElementById("cvTrack");
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  const ctx = cv.getContext("2d");
+  drawDotGrid(ctx, w, h);
+
+  const L = 110, R = Math.max(480, w - 120), T = 115, B = h - 110;
+  ctx.lineCap = "square";
+  ctx.lineJoin = "miter";
+  ctx.beginPath();
+  ctx.moveTo(L + 40, T);
+  ctx.lineTo(R, T);
+  ctx.lineTo(R, B - 40);
+  ctx.arcTo(R, B, R - 40, B, 40);
+  ctx.lineTo(L + 40, B);
+  ctx.arcTo(L, B, L, B - 40, 40);
+  ctx.lineTo(L, T + 40);
+  ctx.arcTo(L, T, L + 40, T, 40);
+  ctx.closePath();
+
+  // Real matte black electrical tape look on white mat
+  ctx.strokeStyle = "#18181b";
+  ctx.lineWidth = 20;
+  ctx.stroke();
+
+  ctx.fillStyle = "#b45309";
+  ctx.font = "600 12px -apple-system, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("90° 直角弯", R + 6, T - 20);
+
+  const fwdX = Math.sin(tCar.ang), fwdY = -Math.cos(tCar.ang);
+  const rightX = Math.cos(tCar.ang), rightY = Math.sin(tCar.ang);
+  let bits = 0;
+  [-18, -6, 6, 18].forEach((off, i) => {
+    if (isOnBlackLine(tCar.x + fwdX * 42 + rightX * off, tCar.y + fwdY * 42 + rightY * off, w, h)) bits |= (1 << i);
+  });
+
+  const kp = +document.getElementById("slKp").value;
+  const kd = +document.getElementById("slKd").value;
+  document.getElementById("lKpTxt").textContent = kp;
+  document.getElementById("lKdTxt").textContent = kd;
 
   const W = [-3, -1, 1, 3];
   let cnt = 0, sum = 0;
-  for (let i = 0; i < 4; i++) if (irBits & (1 << i)) { sum += W[i]; cnt++; }
-  const binStr = irBits.toString(2).padStart(4, '0');
-  document.getElementById('irMask').textContent = `${binStr} (${irBits})`;
+  for (let i = 0; i < 4; i++) if (bits & (1 << i)) { sum += W[i]; cnt++; }
 
-  const spin = lastErr >= 0 ? -320 : 320;
-  let dec = '', calc = '', err = 0, corr = 0;
-
-  if (cnt === 4) {
-    iSum = 0;
-    dec = `<strong>🔄 90° 直角/横线模式：Car_Move(0, 0, ${spin})</strong><br/>四路全黑，清零积分，朝上次偏离方向（lastErr=${lastErr}）<strong>零半径原地旋转</strong>！`;
-    calc = `cnt == 4 (全黑压横线)\niSum = 0;\nCar_Move(0, 0, ${spin}); // 不前进，原地自转过直角`;
-  } else if (cnt === 0 && lostCnt > 4) {
-    dec = `<strong>🔍 持续丢线找线模式：Car_Move(0, 0, ${spin})</strong><br/>连续丢线 &gt; 4 次，朝上次偏离方向（lastErr=${lastErr}）原地旋转找回黑线！`;
-    calc = `cnt == 0 && ++lostCnt > 4 (持续丢线)\nCar_Move(0, 0, ${spin}); // 原地旋转找线`;
+  const spin = (tCar.lastErr >= 0) ? -320 : 320;
+  let modeTxt = "PID 巡线中", err = 0, corr = 0, vy = 400, om = 0;
+  if (cnt >= 3) { tCar.iSum = 0; vy = 0; om = -360; modeTxt = "压到直角 → 零半径原地转"; }
+  else if (cnt === 0) {
+    if (++tCar.lost > 4) { vy = 0; om = spin; modeTxt = "丢线 → 原地旋转找线"; }
+    else err = tCar.lastErr;
   } else {
-    err = cnt === 0 ? lastErr : Math.trunc(sum * 100 / cnt);
-    const d = err - lastErr;
-    if (cnt >= 1) lastErr = err;
-    iSum = Math.max(-3000, Math.min(3000, iSum + err));
-    corr = Math.trunc((kp * err + kd * d) / 100) + Math.trunc((ki * iSum) / 100);
-    corr = Math.max(-900, Math.min(900, corr));
-    const dir = corr > 15 ? '向右纠偏（顺时针）' : (corr < -15 ? '向左纠偏（逆时针）' : '笔直前进');
-    dec = `<strong>🚗 正常 PID 循迹：Car_Move(0, 400, ${-corr})</strong><br/>动作：<strong>${dir}</strong>（base=400，转向分量 omega=${-corr}）。`;
-    calc =
-`err  = sum * 100 / cnt = (${sum} * 100) / ${cnt || 1} = ${err}
-d    = err - lastErr = ${d}
-iSum = clamp(iSum + err, -3000, 3000) = ${iSum}
-corr = (${kp}*${err} + ${kd}*${d})/100 + (${ki}*${iSum})/100 = ${corr}
-Car_Move(0, 400, ${-corr});`;
+    tCar.lost = 0;
+    err = Math.trunc(sum * 100 / cnt);
+    const d = err - tCar.lastErr;
+    tCar.lastErr = err;
+    tCar.iSum = Math.max(-3000, Math.min(3000, tCar.iSum + err));
+    corr = Math.max(-900, Math.min(900, Math.trunc((kp * err + kd * d) / 100) + Math.trunc((CFG.ki * tCar.iSum) / 100)));
+    om = -corr;
   }
-  document.getElementById('irErr').textContent = err;
-  document.getElementById('irCorr').textContent = corr;
-  document.getElementById('lineDecision').innerHTML = dec;
-  document.getElementById('lineCalcBox').textContent = calc;
-}
-['slKp','slKd','slKi'].forEach(id => document.getElementById(id).addEventListener('input', updateLine));
 
-// ===================== TAB 4: PIPELINE =====================
-let curNode = 'web';
-function showNode(key) {
-  curNode = key;
-  document.querySelectorAll('.pnode').forEach(n => n.classList.toggle('sel', n.dataset.node === key));
-  const d = PROJ.nodes[key];
-  document.getElementById('nodeTitle').textContent = d.title;
-  document.getElementById('nodeExplain').textContent = d.explain;
-  document.getElementById('nodeAsk').innerHTML = '<strong>🎯 ' + d.ask.replace('\n', '<br/>') + '</strong>';
-  document.getElementById('nodeCode').textContent = d.code;
-}
-document.querySelectorAll('.pnode').forEach(n => n.addEventListener('click', () => showNode(n.dataset.node)));
-
-function firePacket(dir, pkt, desc) {
-  const order = dir === 'down' ? ['web','server','comm','main'] : ['main','comm','server','web'];
-  document.getElementById('pktStatus').innerHTML = `<strong>${dir==='down'?'下行指令':'上行遥测'} <code>${pkt}</code>：</strong>${desc}`;
-  order.forEach((k, idx) => {
-    setTimeout(() => {
-      document.querySelectorAll('.pnode').forEach(n => n.classList.remove('pulse'));
-      const el = document.querySelector(`.pnode[data-node="${k}"]`);
-      if (el) el.classList.add('pulse');
-      showNode(k);
-    }, idx * 360);
-  });
-  setTimeout(() => document.querySelectorAll('.pnode').forEach(n => n.classList.remove('pulse')), order.length * 360 + 400);
-}
-
-// ===================== TAB 5: QUIZ =====================
-let qIdx = 0, qRight = 0, qDone = 0, answered = {};
-
-function renderQuiz() {
-  const list = PROJ.quizzes;
-  const q = list[qIdx];
-  document.getElementById('quizProgressTag').textContent = `${qIdx + 1} / ${list.length}`;
-  document.getElementById('quizBar').style.width = ((qIdx + 1) / list.length * 100) + '%';
-  document.getElementById('quizMeta').textContent = q.file;
-  document.getElementById('quizQ').textContent = `Q${qIdx + 1}. ${q.question}`;
-  document.getElementById('quizScore').textContent = `已答：${qDone} 题 · 正确：${qRight} 题`;
-
-  const optsEl = document.getElementById('quizOpts');
-  const prevPick = answered[qIdx];
-  optsEl.innerHTML = q.options.map((op, i) => {
-    let cls = 'quiz-opt';
-    if (prevPick !== undefined) {
-      if (i === q.answer) cls += ' correct';
-      else if (i === prevPick) cls += ' wrong';
-    }
-    return `<button class="${cls}" onclick="pickOpt(${i})">${op}</button>`;
-  }).join('');
-
-  const fb = document.getElementById('quizFeedback');
-  if (prevPick !== undefined) {
-    fb.style.display = 'block';
-    const ok = prevPick === q.answer;
-    fb.innerHTML = `<div class="callout ${ok ? 'green' : 'amber'}">
-      <strong>${ok ? '✅ 回答正确！' : '❌ 答错了，看解析：'}</strong> ${q.explain}<br/><br/>
-      <strong>🗣️ 30 秒满分口述话术：</strong>“${q.speech}”
-    </div>`;
-  } else {
-    fb.style.display = 'none';
+  if (trackRun) {
+    tCar.ang -= om * 0.00011;
+    tCar.x += Math.sin(tCar.ang) * vy * 0.0045;
+    tCar.y += -Math.cos(tCar.ang) * vy * 0.0045;
   }
+
+  document.getElementById("tMask").textContent = `${bits.toString(2).padStart(4,"0")} (${bits})`;
+  document.getElementById("tMode").textContent = modeTxt;
+  document.getElementById("lErr").textContent = err;
+  document.getElementById("lCorr").textContent = corr;
+  drawMecanumCar(ctx, tCar.x, tCar.y, tCar.ang, [vy - om, vy + om, vy + om, vy - om], 0.96, bits);
 }
 
-function pickOpt(i) {
-  if (answered[qIdx] !== undefined) return;
-  answered[qIdx] = i;
-  qDone++;
-  if (i === PROJ.quizzes[qIdx].answer) qRight++;
-  renderQuiz();
+// ===================== SCENE 4: QUIZ =====================
+let QUIZZES = [
+  { file:"motor.c", q:"TIM2/TIM4 配置了 Prescaler=71、Period=1000（主频 72MHz），PWM 频率是多少？", opts:["A. 100Hz","B. 1kHz","C. 10kHz","D. 72kHz"], a:1, speech:"STM32 主频 72MHz，72 分频得 1MHz，再除以周期 1000 就是 1kHz，占空比分辨率千分之一。" },
+  { file:"motor.c", q:"麦轮向左平移 (@CAR_L) 时，4 个轮子（1左后 2右后 3右前 4左前）怎么转？", opts:["A. 四轮全正转","B. 左侧反转、右侧正转","C. 对角轮(1,3)正转，对角轮(2,4)反转","D. 前轮正转、后轮反转"], a:2, speech:"根据麦轮逆运动学 Car_Move，左移时 1、3 号对角轮正转，2、4 号对角轮反转，利用 45 度滚子合成横向推力。" },
+  { file:"ultrasonic.c", q:"超声波为什么用 PC15 的 EXTI 双边沿中断 + TIM3 (2μs/格, 131ms 周期)？", opts:["A. 为了每 10us 进一次定时器中断","B. 满量程 131ms > 66ms 回波，上升沿清零、下降沿读值，零溢出中断且不阻塞","C. 只能这样输出 PWM","D. 为了降低串口波特率"], a:1, speech:"TIM3 每格 2 微秒、周期 131 毫秒大于超量程 66 毫秒，所以上升沿清 CNT、下降沿读 CNT，全程零溢出中断且加了 70ms 超时保护。" },
+  { file:"ultrasonic.c", q:"距离公式 g_cm = (c * 2 * 17) / 1000 里 17/1000 是怎么来的？", opts:["A. 声速 340m/s 往返除以 2 换算成 0.017 cm/us，用整数避免浮点","B. 经验拟合系数","C. 传感器编号","D. 温度补偿"], a:0, speech:"声速 340 米每秒折合 0.034 厘米每微秒，超声波走来回除以 2 就是千分之十七，全程整数计算不占单片机浮点开销。" },
+  { file:"line.c", q:"红外循迹压到 90° 直角横线（全黑）或持续丢线时怎么处理？", opts:["A. 立即永久停车","B. 全速直冲","C. 清空积分，调用 Car_Move(0,0,spin) 原地零半径旋转找线","D. 切回遥控模式"], a:2, speech:"利用麦轮原地旋转优势，全黑或连续丢线时清空积分，朝上次偏离方向做零半径原地旋转，直到重新抓到黑线再恢复 PID。" },
+  { file:"comm.c", q:"串口标志 g_frameReady 为什么加 volatile，拷贝帧为什么要 __disable_irq()？", opts:["A. 省内存","B. volatile 防编译器寄存器优化；关中断做临界区保护防串包","C. 不加编译报错","D. 提高波特率"], a:1, speech:"标志位在中断里写、主循环里读，不加 volatile 会被优化；拷贝缓冲区时短暂关中断防止新字节中断打断把数据写花。" },
+  { file:"main.c", q:"为什么用内核 DWT->CYCCNT 做 millis()，而不用 SysTick？", opts:["A. 芯片没有 SysTick","B. 因为 Delay_ms() 每次都会重置并关闭 SysTick，用 DWT 互不冲突","C. DWT 更省电","D. SysTick 只能做 PWM"], a:1, speech:"Delay_ms 函数每次都会重装并关闭 SysTick，所以改用 Cortex-M3 内核自带的 DWT 周期计数器做 200ms 非阻塞状态上报。" },
+  { file:"server.py", q:"Python 后端为什么同时用了 asyncio 和 threading？", opts:["A. 必须多线程才能开网页","B. aiohttp 是异步循环，pyserial 读串口会阻塞，分线程读再安全投递队列避免卡死","C. 为了占满多核","D. 蓝牙驱动要求"], a:1, speech:"aiohttp 是单线程异步服务，而 pyserial 读串口是阻塞 I/O，单独开后台线程读串口拆包，再通过 run_coroutine_threadsafe 推给 WebSocket。" }
+];
+
+let qIdx = 0, qDone = 0, qOk = 0, picks = {};
+function renderQ() {
+  const it = QUIZZES[qIdx];
+  document.getElementById("qFile").textContent = it.file;
+  document.getElementById("qCount").textContent = `${qIdx + 1} / ${QUIZZES.length}`;
+  document.getElementById("qText").textContent = it.q;
+  document.getElementById("qScore").textContent = `已答 ${qDone} · 正确 ${qOk}`;
+  const pk = picks[qIdx];
+  document.getElementById("qOpts").innerHTML = it.opts.map((o, i) => {
+    let c = "q-opt";
+    if (pk !== undefined) c += (i === it.a ? " ok" : (i === pk ? " no" : ""));
+    return `<button class="${c}" onclick="pickQ(${i})">${o}</button>`;
+  }).join("");
+  const fb = document.getElementById("qFb");
+  if (pk !== undefined) {
+    fb.style.display = "block";
+    fb.innerHTML = `<strong>${pk === it.a ? "回答正确" : "再记一下"}</strong><br/><strong>30 秒口述话术：</strong>“${it.speech}”`;
+  } else fb.style.display = "none";
 }
-function nextQuiz() { qIdx = (qIdx + 1) % PROJ.quizzes.length; renderQuiz(); }
-function prevQuiz() { qIdx = (qIdx - 1 + PROJ.quizzes.length) % PROJ.quizzes.length; renderQuiz(); }
+function pickQ(i) { if (picks[qIdx] !== undefined) return; picks[qIdx] = i; qDone++; if (i === QUIZZES[qIdx].a) qOk++; renderQ(); }
+function stepQ(d) { qIdx = (qIdx + d + QUIZZES.length) % QUIZZES.length; renderQ(); }
 
-// ===================== PERSONALIZED LOCAL SOURCE PARSER =====================
-function parseUploadedFiles(files) {
-  const next = structuredClone(DEFAULT_DATA);
-  next.isCustom = true;
-  const names = files.map(f => f.name);
-  next.name = `已导入个人源码 (${files.length} 个文件)`;
+// ===================== IMPORT MODAL =====================
+function openModal() { document.getElementById("modalBg").classList.add("open"); }
+function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+async function loadFiles(fl) {
+  const files = [...fl].filter(f => /\.(c|h|py|html)$/i.test(f.name) && f.size < 300000);
+  if (!files.length) return;
+  const loaded = await Promise.all(files.map(async f => ({ name: f.name, text: await f.text() })));
+  const all = loaded.map(f => `/* ${f.name} */\n${f.text}`).join("\n");
+  CFG.rawSource = all.slice(0, 10000);
 
-  const allText = files.map(f => `/* === ${f.name} === */\n${f.text}`).join('\n\n');
-  next.rawCodeSummary = allText.slice(0, 14000);
+  const pscM = all.match(/TIM_Prescaler\s*=\s*(\d+)/);
+  const arrM = all.match(/TIM_Period\s*=\s*(\d+)/);
+  const tims = [...new Set(all.match(/\bTIM[1-8]\b/g) || [])];
+  if (pscM) CFG.psc = +pscM[1];
+  if (arrM && +arrM[1] < 60000) CFG.arr = +arrM[1];
+  if (tims.length) CFG.timers = tims.slice(0, 2).join("/");
+  CFG.freq = +(72000 / ((CFG.psc + 1) * CFG.arr)).toFixed(2);
 
-  // 1. Detect PWM PSC / ARR / Timers
-  const pscM = allText.match(/TIM_Prescaler\s*=\s*(\d+)/);
-  const arrM = allText.match(/TIM_Period\s*=\s*(\d+)/);
-  const tims = [...new Set((allText.match(/\bTIM[1-8]\b/g) || []))];
-  if (pscM) next.motor.psc = parseInt(pscM[1], 10);
-  if (arrM && parseInt(arrM[1], 10) < 60000) next.motor.arr = parseInt(arrM[1], 10);
-  if (tims.length) next.motor.timers = tims.slice(0, 3).join(' / ');
-  next.motor.freqKhz = +(72000 / ((next.motor.psc + 1) * next.motor.arr)).toFixed(2);
+  const kpM = all.match(/#define\s+KP\s+([0-9.]+)/i);
+  const kdM = all.match(/#define\s+KD\s+([0-9.]+)/i);
+  if (kpM) { CFG.kp = Math.round(+kpM[1]); document.getElementById("slKp").value = Math.min(220, Math.max(30, CFG.kp)); }
+  if (kdM) { CFG.kd = Math.round(+kdM[1]); document.getElementById("slKd").value = Math.min(180, Math.max(0, CFG.kd)); }
 
-  // 2. Detect PID
-  const kpM = allText.match(/#define\s+KP\s+([0-9.]+)/i) || allText.match(/\bkp\s*=\s*([0-9.]+)/i);
-  const kdM = allText.match(/#define\s+KD\s+([0-9.]+)/i) || allText.match(/\bkd\s*=\s*([0-9.]+)/i);
-  const kiM = allText.match(/#define\s+KI\s+([0-9.]+)/i) || allText.match(/\bki\s*=\s*([0-9.]+)/i);
-  if (kpM) next.line.kp = Math.round(parseFloat(kpM[1]));
-  if (kdM) next.line.kd = Math.round(parseFloat(kdM[1]));
-  if (kiM) next.line.ki = Math.round(parseFloat(kiM[1]));
-
-  // 3. Detect USART & Baud
-  const usartM = allText.match(/\bUSART[1-3]\b/);
-  const baudM = allText.match(/Comm_Init\s*\(\s*(\d+)\s*\)/) || allText.match(/USART_BaudRate\s*=\s*(\d+)/) || allText.match(/BAUD\s*=\s*(\d+)/);
-  if (usartM) next.comm.usart = usartM[0];
-  if (baudM) next.comm.baud = parseInt(baudM[1], 10);
-
-  // 4. Detect custom commands
-  const cmds = [...new Set((allText.match(/"@[A-Z0-9_]+"/g) || []).map(s => s.slice(1, -1)))];
-  if (cmds.length) next.comm.cmds = cmds.slice(0, 8);
-
-  // 5. Populate node code previews from actual uploaded files
-  const findFile = (kw) => files.find(f => f.name.toLowerCase().includes(kw));
-  const fMain = findFile('main.c');
-  const fComm = findFile('comm.c') || findFile('usart') || findFile('uart') || findFile('bt');
-  const fSrv  = findFile('server.py') || findFile('.py');
-  const fWeb  = findFile('index.html') || findFile('.html');
-  if (fMain) next.nodes.main.code = fMain.text.slice(0, 1200);
-  if (fComm) next.nodes.comm.code = fComm.text.slice(0, 1200);
-  if (fSrv)  next.nodes.server.code = fSrv.text.slice(0, 1200);
-  if (fWeb)  next.nodes.web.code = fWeb.text.slice(0, 1200);
-
-  // 6. Auto-personalize first 2 quiz questions with user's actual numbers
-  next.quizzes[0] = {
-    file: findFile('motor')?.name || "motor.c",
-    question: `从你上传的源码中检测到 Prescaler=${next.motor.psc}、Period=${next.motor.arr}（使用 ${next.motor.timers}），你的 PWM 频率约是多少？`,
-    options: [
-      `A. ${(next.motor.freqKhz / 10).toFixed(2)} kHz`,
-      `B. ${next.motor.freqKhz} kHz`,
-      `C. ${(next.motor.freqKhz * 10).toFixed(1)} kHz`,
-      `D. 72 kHz`
-    ],
-    answer: 1,
-    explain: `按 STM32 72MHz 主频计算：72MHz / (${next.motor.psc}+1) / ${next.motor.arr} = ${next.motor.freqKhz} kHz。`,
-    speech: `我的电机驱动用了 ${next.motor.timers}，预分频设为 ${next.motor.psc}，重装载值设为 ${next.motor.arr}，算下来 PWM 频率大约是 ${next.motor.freqKhz} kHz。`
-  };
-
-  PROJ = next;
-  applyProjectToUI(names);
+  document.getElementById("projLabel").textContent = `/ 个人源码 (${files.length} 文件)`;
+  document.getElementById("pwmInfo").textContent = `${CFG.timers} · ${CFG.freq}kHz`;
+  document.getElementById("tPsc").textContent = CFG.psc;
+  document.getElementById("tArr").textContent = CFG.arr;
+  document.getElementById("tFreq").textContent = CFG.freq + " kHz";
+  document.getElementById("importMsg").textContent = `已解析 ${files.length} 个文件：${CFG.timers} (${CFG.freq}kHz), PID KP=${CFG.kp} KD=${CFG.kd}`;
 }
+document.getElementById("fPick").addEventListener("change", e => loadFiles(e.target.files));
+document.getElementById("dPick").addEventListener("change", e => loadFiles(e.target.files));
+const dz = document.getElementById("dropzone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("over"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("over"); loadFiles(e.dataTransfer.files); });
 
-function applyProjectToUI(fileNames = []) {
-  const badge = document.getElementById('projBadge');
-  badge.textContent = PROJ.isCustom ? PROJ.name : '当前：默认整合工程';
-  badge.classList.toggle('custom', PROJ.isCustom);
-  document.getElementById('resetBtn').style.display = PROJ.isCustom ? 'inline-flex' : 'none';
-
-  document.getElementById('slKp').value = Math.min(240, Math.max(20, PROJ.line.kp));
-  document.getElementById('slKd').value = Math.min(200, Math.max(0, PROJ.line.kd));
-  document.getElementById('slKi').value = Math.min(30, Math.max(0, PROJ.line.ki));
-  document.getElementById('commTag').textContent = `${PROJ.comm.usart} ${PROJ.comm.baud}bps`;
-
-  const chips = [
-    `PWM ${PROJ.motor.freqKhz}kHz`,
-    `PSC=${PROJ.motor.psc} ARR=${PROJ.motor.arr}`,
-    `PID ${PROJ.line.kp}/${PROJ.line.ki}/${PROJ.line.kd}`,
-    `${PROJ.comm.usart} ${PROJ.comm.baud}`
-  ];
-  if (fileNames.length) chips.unshift(`${fileNames.length}个文件已解析`);
-  document.getElementById('detectedChips').innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join('');
-
-  qIdx = 0; qRight = 0; qDone = 0; answered = {};
-  updateMotor(); updateUltra(); updateLine(); showNode(curNode); renderQuiz();
-}
-
-async function handleFileList(fileList) {
-  const validExt = /\.(c|h|py|html|js|txt)$/i;
-  const picked = [...fileList].filter(f => validExt.test(f.name) && f.size < 300000);
-  if (!picked.length) { alert('未找到 .c / .h / .py / .html 源码文件'); return; }
-  const loaded = await Promise.all(picked.map(async f => ({ name: f.name, text: await f.text() })));
-  parseUploadedFiles(loaded);
-}
-
-document.getElementById('fileInput').addEventListener('change', e => handleFileList(e.target.files));
-document.getElementById('dirInput').addEventListener('change', e => handleFileList(e.target.files));
-document.getElementById('resetBtn').addEventListener('click', () => { PROJ = structuredClone(DEFAULT_DATA); applyProjectToUI(); });
-
-const dropBar = document.getElementById('dropBar');
-dropBar.addEventListener('dragover', e => { e.preventDefault(); dropBar.classList.add('dragover'); });
-dropBar.addEventListener('dragleave', () => dropBar.classList.remove('dragover'));
-dropBar.addEventListener('drop', e => {
-  e.preventDefault(); dropBar.classList.remove('dragover');
-  if (e.dataTransfer.files?.length) handleFileList(e.dataTransfer.files);
-});
-
-// ===================== OPTIONAL DEEPSEEK AI QUIZ =====================
-async function generateAiQuiz() {
-  const key = document.getElementById('dsKey').value.trim();
-  const st = document.getElementById('aiStatus');
-  if (!key) { st.textContent = '⚠️ 请先粘贴你的 DeepSeek API Key (sk-...)'; return; }
-  const src = PROJ.rawCodeSummary || Object.values(PROJ.nodes).map(n => n.code).join('\n');
-  st.textContent = '⏳ 正在调用 deepseek-flash 分析你的源码并出题（约 5 秒）...';
+async function genAiQuiz() {
+  const key = document.getElementById("dsKey").value.trim();
+  const msg = document.getElementById("aiMsg");
+  if (!key) { msg.textContent = "请先填入 DeepSeek API Key"; return; }
+  msg.textContent = "正在用 deepseek-flash 生成专属答辩题...";
   try {
-    const res = await fetch('https://api.deepseek.com/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    const res = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({
-        model: 'deepseek-flash',
+        model: "deepseek-flash",
         messages: [
-          { role: 'system', content: '你是嵌入式答辩辅导老师。只输出严格合法的 JSON 数组，不要任何多余文字或 markdown 标记。' },
-          { role: 'user', content: `根据以下学生上传的智能小车源码，生成 6 道答辩老师最可能抽查的单选题，每项包含 file, question, options(4项数组), answer(0-3整数), explain, speech(30秒口述话术)：\n\n${src.slice(0, 9000)}` }
+          { role: "system", content: "只输出严格合法 JSON 数组，不要多余文字。" },
+          { role: "user", content: `基于以下智能小车源码生成 6 道答辩单选题，每项含 file, q, opts(4项), a(0-3), speech(30秒口述话术)：\n${CFG.rawSource || "STM32 麦轮+超声波+红外PID+WebSocket小车"}` }
         ]
       })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data?.error?.message || res.statusText);
-    let txt = (data.choices?.[0]?.message?.content || '').trim();
-    txt = txt.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
-    const arr = JSON.parse(txt);
-    if (!Array.isArray(arr) || !arr.length) throw new Error('返回格式不是有效题库数组');
-    PROJ.quizzes = arr;
-    qIdx = 0; qRight = 0; qDone = 0; answered = {};
-    renderQuiz();
-    st.textContent = `✅ 已为当前源码生成 ${arr.length} 道专属答辩抽查题！`;
-  } catch (err) {
-    st.textContent = '❌ 生成失败：' + err.message;
+    const d = await res.json();
+    if (!res.ok) throw new Error(d?.error?.message || res.statusText);
+    const txt = d.choices[0].message.content.trim().replace(/^```json\s*/i,"").replace(/^```\s*/i,"").replace(/```$/i,"");
+    QUIZZES = JSON.parse(txt);
+    qIdx = 0; qDone = 0; qOk = 0; picks = {};
+    renderQ();
+    msg.textContent = `已生成 ${QUIZZES.length} 道专属题！切换到「答辩抽查」即可开刷。`;
+  } catch (e) {
+    msg.textContent = "失败：" + e.message;
   }
 }
 
-// Init
-applyProjectToUI();
+function loop() {
+  if (activeScene === "drive") tickDrive();
+  else if (activeScene === "radar") tickRadar();
+  else if (activeScene === "track") tickTrack();
+  requestAnimationFrame(loop);
+}
+resizeCanvases();
+renderQ();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>

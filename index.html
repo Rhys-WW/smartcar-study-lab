@@ -283,12 +283,14 @@
       </div>
       <canvas id="cvDrive"></canvas>
       <div class="hud-bottom">
-        <button class="btn" onpointerdown="holdVec(0,600,0)" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">▲ 前进</button>
-        <button class="btn" onpointerdown="holdVec(0,-600,0)" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">▼ 后退</button>
-        <button class="btn" onpointerdown="holdVec(-600,0,0)" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">⇤ 左移</button>
-        <button class="btn" onpointerdown="holdVec(600,0,0)" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">⇥ 右移</button>
-        <button class="btn" onpointerdown="holdVec(0,0,600)" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">↺ 左转</button>
-        <button class="btn" onpointerdown="holdVec(0,600,450)" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">↖ 走弧线</button>
+        <button class="btn sm" onpointerdown="holdVec(0,600,0,'@CAR_F')" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">▲ 前进</button>
+        <button class="btn sm" onpointerdown="holdVec(0,-600,0,'@CAR_B')" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">▼ 后退</button>
+        <button class="btn sm" onpointerdown="holdVec(-600,0,0,'@CAR_L')" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">⇤ 左移</button>
+        <button class="btn sm" onpointerdown="holdVec(600,0,0,'@CAR_R')" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">⇥ 右移</button>
+        <button class="btn sm" onpointerdown="holdVec(0,0,600,'@CAR_TL')" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">↺ 左转</button>
+        <button class="btn sm" onpointerdown="holdVec(0,0,-600,'@CAR_TR')" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">↻ 右转</button>
+        <button class="btn sm" onpointerdown="holdVec(0,600,450,'@CAR_FL')" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">↖ 左弧线</button>
+        <button class="btn sm" onpointerdown="holdVec(0,600,-450,'@CAR_FR')" onpointerup="releaseVec()" onpointerleave="releaseVec()" onpointercancel="releaseVec()">↗ 右弧线</button>
       </div>
     </div>
 
@@ -844,7 +846,7 @@ const keys = new Set();
 let btnVec = null, flipWheel3 = false;
 const car = { x: 320, y: 245, ang: 0, trail: [] };
 
-function holdVec(vx, vy, om) { btnVec = { vx, vy, om }; }
+function holdVec(vx, vy, om, cmd = "按钮遥控") { btnVec = { vx, vy, om, cmd }; }
 function releaseVec() { btnVec = null; }
 function toggleFlipWheel() {
   flipWheel3 = !flipWheel3;
@@ -870,7 +872,7 @@ function getDriveInput() {
   document.getElementById("spdTxt").textContent = spd;
   if (btnVec) {
     const s = spd / 600;
-    return { vx: Math.round(btnVec.vx * s), vy: Math.round(btnVec.vy * s), om: Math.round(btnVec.om * s), cmd: "按钮遥控" };
+    return { vx: Math.round(btnVec.vx * s), vy: Math.round(btnVec.vy * s), om: Math.round(btnVec.om * s), cmd: btnVec.cmd };
   }
   const w = keys.has("w"), s = keys.has("s"), a = keys.has("a"), d = keys.has("d"), z = keys.has("z"), x = keys.has("x");
   const arc = Math.round(spd * 0.75);
